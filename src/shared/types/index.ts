@@ -1,0 +1,117 @@
+// Доменные типы, общие для всех фич и мок-бэкенда.
+
+export type Role = "admin" | "engineer" | "viewer";
+
+export type ConditionCategory = "normal" | "serviceable" | "limited" | "emergency";
+
+export type SensorType =
+  | "accelerometer"
+  | "strain"
+  | "inclinometer"
+  | "crack"
+  | "temperature_humidity";
+
+export type QualityFlag = "ok" | "missing" | "reconstructed" | "drift";
+
+export type RequestStatus = "idle" | "loading" | "succeeded" | "failed";
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  buildingIds: string[];
+}
+
+export interface Building {
+  id: string;
+  name: string;
+  address: string;
+  structureType: "frame" | "panel" | "brick" | "monolithic";
+  storeys: number;
+  yearBuilt: number;
+  seismicZone: number;
+  condition: ConditionCategory;
+  engineerId: string;
+}
+
+export interface EdgeNode {
+  id: string;
+  buildingId: string;
+  status: "online" | "offline";
+  lastSeen: string;
+}
+
+export interface Sensor {
+  id: string;
+  buildingId: string;
+  gatewayId: string;
+  serial: string;
+  type: SensorType;
+  location: string;
+  unit: string;
+  sampleRateSec: number;
+  fixedWarn: number;
+  fixedCritical: number;
+}
+
+export interface Reading {
+  sensorId: string;
+  ts: string;
+  // null, а не 0: пропуск нельзя спутать с настоящим нулевым измерением.
+  value: number | null;
+  temperature: number;
+  quality: QualityFlag;
+}
+
+export interface Warning {
+  id: string;
+  buildingId: string;
+  sensorId: string;
+  createdAt: string;
+  residual: number;
+  consecutiveOutside: number;
+  suggestedCategory: ConditionCategory;
+  status: "new" | "acknowledged" | "closed";
+  acknowledgedBy?: string;
+}
+
+// Ниже — формы ответов API: сущность + поля, которые сервер подставил из связанных таблиц.
+
+export interface BuildingSummary extends Building {
+  newWarningsCount: number;
+  sensorCount: number;
+}
+
+export interface SensorWithCondition extends Sensor {
+  condition: ConditionCategory;
+}
+
+export interface BuildingDetails extends BuildingSummary {
+  engineerName: string;
+  gateway: EdgeNode;
+  sensors: SensorWithCondition[];
+}
+
+export interface WarningListItem extends Warning {
+  buildingName: string;
+  sensorSerial: string;
+  sensorType: SensorType;
+  unit: string;
+}
+
+export type WarningAction = "acknowledge" | "close";
+
+/** Как изменилось состояние объекта после действия с предупреждением. */
+export interface BuildingConditionUpdate {
+  buildingId: string;
+  condition: ConditionCategory;
+  newWarningsCount: number;
+  sensorId: string;
+  sensorCondition: ConditionCategory;
+}
+
+export interface WarningChangeResult {
+  warning: WarningListItem;
+  buildingUpdate: BuildingConditionUpdate;
+}
