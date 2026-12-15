@@ -1,0 +1,14 @@
+/* Семантические цвета состояния. Полный набор токенов появится в A6. */
+:root {
+  --color-condition-normal: #2e7d32;
+  --color-condition-serviceable: #a67c00;
+  --color-condition-limited: #d84f00;
+  --color-condition-emergency: #c62828;
+}
+
+[data-theme="dark"] {
+  --color-condition-normal: #81c784;
+  --color-condition-serviceable: #ffd54f;
+  --color-condition-limited: #ffab66;
+  --color-condition-emergency: #ef8a8a;
+}
