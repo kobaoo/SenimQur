@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SenimQur
 
-## Getting Started
+Веб-платформа предиктивного мониторинга технического состояния зданий по данным IoT-датчиков.
+Название: _сенім_ (доверие) + _құрылыс_ (строительство).
 
-First, run the development server:
+Проект — прикладная часть магистерской диссертации о предиктивном анализе IoT-данных для оценки состояния
+строительных конструкций на основе нейросетевой модели. Вместо фиксированных порогов используется **остаток** —
+разница между измерением и прогнозом. Если измерения устойчиво выходят за интервал предсказания, система создаёт
+предупреждение и предлагает категорию состояния.
+
+> **Данные синтетические.** Прогноз строит **заглушка вместо нейросети** (регрессия на температуру). Правило
+> «остаток → категория» иллюстративное и не заменяет техническое обследование.
+
+## Запуск
+
+Нужен Node.js 20.9 или новее.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # разработка, http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Команда            | Что делает                     |
+| ------------------ | ------------------------------ |
+| `npm run build`    | production-сборка              |
+| `npm start`        | запуск собранного приложения   |
+| `npm run lint`     | ESLint и проверка границ фич   |
+| `npx tsc --noEmit` | проверка типов                 |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Автоматические тесты (`npm test`) появятся в ассайнменте A5.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+При публичном развёртывании задайте переменную `SESSION_SECRET`: ею подписывается cookie сессии.
 
-## Learn More
+## Тестовые учётные записи
 
-To learn more about Next.js, take a look at the following resources:
+| Роль          | Email                    | Видит                                   |
+| ------------- | ------------------------ | --------------------------------------- |
+| Администратор | `admin@senimqur.test`    | все 8 объектов, предупреждения          |
+| Инженер       | `engineer@senimqur.test` | 4 своих объекта, предупреждения по ним  |
+| Наблюдатель   | `viewer@senimqur.test`   | 2 объекта, без раздела предупреждений   |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Общий тестовый пароль указан в [src/mocks/seed.ts](src/mocks/seed.ts).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Стек
 
-## Deploy on Vercel
+Next.js 16 (App Router), React 19, TypeScript, Redux Toolkit, MUI. Мок-бэкенд — Route Handlers самого Next.js.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Структура
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+├─ app/        маршруты: тонкие страницы и мок-API (app/api)
+├─ core/       store, API-клиент, тема, каркас страниц, серверная сессия
+├─ features/   независимые фичи: auth, buildings, warnings
+├─ shared/     типы, конфигурация, чистые функции, общие хуки и компоненты
+└─ mocks/      генератор данных и in-memory хранилище
+```
+
+Каждая фича состоит из `components/containers`, `components/presentational`, `hooks`, `store`, `services` и
+`index.ts`. Снаружи доступно только то, что экспортирует `index.ts`; это проверяет ESLint.
+
+## Документация
+
+- [Диаграммы архитектуры](docs/architecture/README.md)
+- [Мок-API](docs/api.md)
+- [Принятые решения](docs/DECISIONS.md)
+
+## Ограничения
+
+Состояние мок-бэкенда хранится в памяти: после перезапуска сервера предупреждения возвращаются к исходным.
