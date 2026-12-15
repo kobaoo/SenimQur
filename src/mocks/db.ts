@@ -1,0 +1,148 @@
+import { worstCondition } from "@/shared/lib/classifyCondition";
+import type {
+  BuildingDetails,
+  BuildingSummary,
+  ConditionCategory,
+  EdgeNode,
+  Sensor,
+  User,
+  Warning,
+  WarningAction,
+  WarningChangeResult,
+  WarningListItem,
+} from "@/shared/types";
+import { evaluateSensor } from "./evaluateSensor";
+import { generateReadings, generateSensors, SERIES_END_MS } from "./generator";
+import { seedBuildings, seedUsers } from "./seed";
+
+interface MockDb {
+  sensors: Sensor[];
+  gateways: EdgeNode[];
+  warnings: Warning[];
+}
+
+function createDb(): MockDb {
+  const sensors = generateSensors();
+
+  const gateways = seedBuildings.map<EdgeNode>((b) => ({
+    id: `gw-${b.id}`,
+    buildingId: b.id,
+    status: b.id === "b6" ? "offline" : "online",
+    lastSeen: new Date(SERIES_END_MS).toISOString(),
+  }));
+
+  const warnings: Warning[] = [];
+  for (const sensor of sensors) {
+    const result = evaluateSensor(sensor, generateReadings(sensor));
+    if (result.condition === "normal") continue;
+    warnings.push({
+      id: `w${warnings.length + 1}`,
+      buildingId: sensor.buildingId,
+      sensorId: sensor.id,
+      createdAt: result.since,
+      residual: result.residual,
+      consecutiveOutside: result.consecutiveOutside,
+      suggestedCategory: result.condition,
+      status: "new",
+    });
+  }
+  return { sensors, gateways, warnings };
+}
+
+// Next.js может загрузить модуль отдельно для разных маршрутов и при hot reload.
+// globalThis гарантирует, что все они работают с одним и тем же состоянием.
+const globalStore = globalThis as typeof globalThis & { senimqurDb?: MockDb };
+const db = (globalStore.senimqurDb ??= createDb());
+
+export function canAccessBuilding(user: User, buildingId: string): boolean {
+  return user.role === "admin" || user.buildingIds.includes(buildingId);
+}
+
+// Закрытое предупреждение = инженер проверил датчик, поэтому на состояние оно больше не влияет.
+function sensorCondition(sensorId: string): ConditionCategory {
+  return worstCondition(
+    db.warnings
+      .filter((w) => w.sensorId === sensorId && w.status !== "closed")
+      .map((w) => w.suggestedCategory),
+  );
+}
+
+function toSummary(building: (typeof seedBuildings)[number]): BuildingSummary {
+  const sensors = db.sensors.filter((s) => s.buildingId === building.id);
+  return {
+    ...building,
+    condition: worstCondition(sensors.map((s) => sensorCondition(s.id))),
+    sensorCount: sensors.length,
+    newWarningsCount: db.warnings.filter(
+      (w) => w.buildingId === building.id && w.status === "new",
+    ).length,
+  };
+}
+
+function toWarningItem(warning: Warning): WarningListItem {
+  const sensor = db.sensors.find((s) => s.id === warning.sensorId)!;
+  const building = seedBuildings.find((b) => b.id === warning.buildingId)!;
+  return {
+    ...warning,
+    buildingName: building.name,
+    sensorSerial: sensor.serial,
+    sensorType: sensor.type,
+    unit: sensor.unit,
+  };
+}
+
+export function listBuildings(user: User): BuildingSummary[] {
+  return seedBuildings.filter((b) => canAccessBuilding(user, b.id)).map(toSummary);
+}
+
+export function getBuildingDetails(id: string): BuildingDetails | null {
+  const building = seedBuildings.find((b) => b.id === id);
+  if (!building) return null;
+  return {
+    ...toSummary(building),
+    engineerName: seedUsers.find((u) => u.id === building.engineerId)!.name,
+    gateway: db.gateways.find((g) => g.buildingId === id)!,
+    sensors: db.sensors
+      .filter((s) => s.buildingId === id)
+      .map((s) => ({ ...s, condition: sensorCondition(s.id) })),
+  };
+}
+
+export function listWarnings(user: User): WarningListItem[] {
+  return db.warnings
+    .filter((w) => canAccessBuilding(user, w.buildingId))
+    .map(toWarningItem)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export function findWarning(id: string): Warning | undefined {
+  return db.warnings.find((w) => w.id === id);
+}
+
+/** Допустимы только переходы new → acknowledged → closed; иначе возвращает null. */
+export function changeWarning(
+  warning: Warning,
+  action: WarningAction,
+  user: User,
+): WarningChangeResult | null {
+  if (action === "acknowledge" && warning.status === "new") {
+    warning.status = "acknowledged";
+    warning.acknowledgedBy = user.name;
+  } else if (action === "close" && warning.status === "acknowledged") {
+    warning.status = "closed";
+  } else {
+    return null;
+  }
+
+  const summary = toSummary(seedBuildings.find((b) => b.id === warning.buildingId)!);
+  return {
+    warning: toWarningItem(warning),
+    buildingUpdate: {
+      buildingId: summary.id,
+      condition: summary.condition,
+      newWarningsCount: summary.newWarningsCount,
+      sensorId: warning.sensorId,
+      sensorCondition: sensorCondition(warning.sensorId),
+    },
+  };
+}
