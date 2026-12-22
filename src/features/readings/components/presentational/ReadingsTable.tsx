@@ -2,9 +2,10 @@ import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
 import TableSortLabel from "@mui/material/TableSortLabel";
 import Typography from "@mui/material/Typography";
-import { memo } from "react";
+import { memo, useMemo } from "react";
+import { List, type RowComponentProps } from "react-window";
 import type { AnalyzedReading, ReadingSort, ReadingSortKey } from "@/shared/lib/readingsAnalysis";
-import { GRID_COLUMNS, TABLE_HEIGHT } from "./columns";
+import { GRID_COLUMNS, ROW_HEIGHT, TABLE_HEIGHT } from "./columns";
 import { ReadingRow } from "./ReadingRow";
 
 interface ReadingsTableProps {
@@ -13,6 +14,30 @@ interface ReadingsTableProps {
   selectedSensorId: string | null;
   onSort: (key: ReadingSortKey) => void;
   onSelect: (sensorId: string) => void;
+}
+
+interface VirtualRowProps {
+  rows: AnalyzedReading[];
+  selectedSensorId: string | null;
+  onSelect: (sensorId: string) => void;
+}
+
+function VirtualRow({
+  index,
+  style,
+  rows,
+  selectedSensorId,
+  onSelect,
+}: RowComponentProps<VirtualRowProps>) {
+  const row = rows[index];
+  return (
+    <ReadingRow
+      row={row}
+      isSelected={row.sensorId === selectedSensorId}
+      onSelect={onSelect}
+      style={style}
+    />
+  );
 }
 
 const COLUMNS: { label: string; sortKey?: ReadingSortKey }[] = [
@@ -33,6 +58,11 @@ export const ReadingsTable = memo(function ReadingsTable({
   onSort,
   onSelect,
 }: ReadingsTableProps) {
+  const rowProps = useMemo(
+    () => ({ rows, selectedSensorId, onSelect }),
+    [rows, selectedSensorId, onSelect],
+  );
+
   return (
     <Paper variant="outlined" role="table" aria-label="Журнал показаний" aria-rowcount={rows.length}>
       <Box
@@ -76,16 +106,14 @@ export const ReadingsTable = memo(function ReadingsTable({
           Под фильтры не подходит ни одно показание
         </Typography>
       ) : (
-        <Box role="rowgroup" sx={{ height: TABLE_HEIGHT, overflow: "auto" }}>
-          {rows.map((row) => (
-            <ReadingRow
-              key={row.id}
-              row={row}
-              isSelected={row.sensorId === selectedSensorId}
-              onSelect={onSelect}
-            />
-          ))}
-        </Box>
+        <List
+          role="rowgroup"
+          rowComponent={VirtualRow}
+          rowCount={rows.length}
+          rowHeight={ROW_HEIGHT}
+          rowProps={rowProps}
+          style={{ height: TABLE_HEIGHT }}
+        />
       )}
     </Paper>
   );
