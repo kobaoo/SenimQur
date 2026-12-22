@@ -1,9 +1,12 @@
 import { worstCondition } from "@/shared/lib/classifyCondition";
+import { predictInterval, type FittedModel } from "@/shared/lib/standInForecast";
 import type {
   BuildingDetails,
   BuildingSummary,
   ConditionCategory,
   EdgeNode,
+  Reading,
+  ReadingLogRow,
   Sensor,
   User,
   Warning,
@@ -11,7 +14,7 @@ import type {
   WarningChangeResult,
   WarningListItem,
 } from "@/shared/types";
-import { evaluateSensor } from "./evaluateSensor";
+import { evaluateSensor, fitSensorModel } from "./evaluateSensor";
 import { generateReadings, generateSensors, SERIES_END_MS } from "./generator";
 import { seedBuildings, seedUsers } from "./seed";
 
@@ -19,6 +22,8 @@ interface MockDb {
   sensors: Sensor[];
   gateways: EdgeNode[];
   warnings: Warning[];
+  readings: Record<string, Reading[]>;
+  models: Record<string, FittedModel>;
 }
 
 function createDb(): MockDb {
@@ -32,8 +37,12 @@ function createDb(): MockDb {
   }));
 
   const warnings: Warning[] = [];
+  const readings: MockDb["readings"] = {};
+  const models: MockDb["models"] = {};
   for (const sensor of sensors) {
-    const result = evaluateSensor(sensor, generateReadings(sensor));
+    readings[sensor.id] = generateReadings(sensor);
+    models[sensor.id] = fitSensorModel(readings[sensor.id]);
+    const result = evaluateSensor(sensor, readings[sensor.id]);
     if (result.condition === "normal") continue;
     warnings.push({
       id: `w${warnings.length + 1}`,
@@ -46,7 +55,7 @@ function createDb(): MockDb {
       status: "new",
     });
   }
-  return { sensors, gateways, warnings };
+  return { sensors, gateways, warnings, readings, models };
 }
 
 // Next.js может загрузить модуль отдельно для разных маршрутов и при hot reload.
@@ -145,4 +154,34 @@ export function changeWarning(
       sensorCondition: sensorCondition(warning.sensorId),
     },
   };
+}
+
+/** Последние `rows` показаний по всем доступным датчикам, новые сверху. */
+export function listReadingLog(user: User, rows: number): ReadingLogRow[] {
+  const sensors = db.sensors.filter((s) => canAccessBuilding(user, s.buildingId));
+  const perSensor = Math.ceil(rows / Math.max(sensors.length, 1));
+  const log: ReadingLogRow[] = [];
+
+  for (const sensor of sensors) {
+    const buildingName = seedBuildings.find((b) => b.id === sensor.buildingId)!.name;
+    const model = db.models[sensor.id];
+    for (const reading of db.readings[sensor.id].slice(-perSensor)) {
+      const { predicted, lower, upper } = predictInterval(model, reading.temperature);
+      log.push({
+        ...reading,
+        id: `${sensor.id}-${reading.ts}`,
+        serial: sensor.serial,
+        sensorType: sensor.type,
+        buildingName,
+        unit: sensor.unit,
+        predicted: Number(predicted.toFixed(4)),
+        lower: Number(lower.toFixed(4)),
+        upper: Number(upper.toFixed(4)),
+      });
+    }
+  }
+
+  return log
+    .sort((a, b) => b.ts.localeCompare(a.ts) || a.serial.localeCompare(b.serial))
+    .slice(0, rows);
 }

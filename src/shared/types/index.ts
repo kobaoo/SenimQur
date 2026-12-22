@@ -115,3 +115,20 @@ export interface WarningChangeResult {
   warning: WarningListItem;
   buildingUpdate: BuildingConditionUpdate;
 }
+
+/** Строка журнала показаний: измерение + прогноз и интервал заглушки. */
+export interface ReadingLogRow {
+  id: string;
+  sensorId: string;
+  serial: string;
+  sensorType: SensorType;
+  buildingName: string;
+  unit: string;
+  ts: string;
+  value: number | null;
+  temperature: number;
+  quality: QualityFlag;
+  predicted: number;
+  lower: number;
+  upper: number;
+}

@@ -1,5 +1,5 @@
 import { classifyCondition } from "@/shared/lib/classifyCondition";
-import { fitModel, predictInterval } from "@/shared/lib/standInForecast";
+import { fitModel, predictInterval, type FittedModel } from "@/shared/lib/standInForecast";
 import type { ConditionCategory, Reading, Sensor } from "@/shared/types";
 import { TRAIN_HOURS } from "./generator";
 
@@ -17,10 +17,14 @@ function isReliable(reading: Reading): reading is Reading & { value: number } {
   return reading.quality === "ok" && reading.value !== null;
 }
 
+/** Модель учится на первых 30 днях, до повреждения. */
+export function fitSensorModel(readings: Reading[]): FittedModel {
+  return fitModel(readings.slice(0, TRAIN_HOURS).filter(isReliable));
+}
+
 /** Сравнивает измерения с прогнозом и определяет текущее состояние по датчику. */
 export function evaluateSensor(sensor: Sensor, readings: Reading[]): SensorEvaluation {
-  // Модель учится на первых 30 днях, до повреждения.
-  const model = fitModel(readings.slice(0, TRAIN_HOURS).filter(isReliable));
+  const model = fitSensorModel(readings);
   const reliable = readings.filter(isReliable);
   const last = reliable[reliable.length - 1];
 
