@@ -2,7 +2,7 @@
 
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   analyzeReadings,
   filterReadings,
@@ -25,10 +25,16 @@ export function ReadingsLogContainer({ rows }: { rows: number }) {
   const [sort, setSort] = useState<ReadingSort>({ key: "ts", direction: "desc" });
   const [selectedSensorId, setSelectedSensorId] = useState<string | null>(null);
 
-  const analyzed = analyzeReadings(readings);
-  const visible = sortReadings(filterReadings(analyzed, filters), sort);
-  const summary = summarizeReadings(visible);
-  const chartPoints = analyzed.filter((row) => row.sensorId === selectedSensorId).reverse();
+  const analyzed = useMemo(() => analyzeReadings(readings), [readings]);
+  const visible = useMemo(
+    () => sortReadings(filterReadings(analyzed, filters), sort),
+    [analyzed, filters, sort],
+  );
+  const summary = useMemo(() => summarizeReadings(visible), [visible]);
+  const chartPoints = useMemo(
+    () => analyzed.filter((row) => row.sensorId === selectedSensorId).reverse(),
+    [analyzed, selectedSensorId],
+  );
 
   return (
     <AsyncContent status={status} error={error} onRetry={reload}>
