@@ -42,3 +42,7 @@ next-env.d.ts
 
 # personal notes and reports
 /mydata/
+
+# agent instruction files
+/CLAUDE.md
+/AGENTS.md

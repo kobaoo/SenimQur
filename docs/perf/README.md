@@ -77,9 +77,10 @@ Lighthouse измеряет только загрузку. Эффект `memo`, 
 
 | Метрика (10 000 строк, CPU 4×)                        | `a2-slow`                   | `a2-optimized`              | Изменение |
 | ----------------------------------------------------- | --------------------------- | --------------------------- | --------: |
-| INP при вводе в поиск (Performance → Live metrics), мс | 2 552                       | TODO(student)               |         — |
-| Первый коммит при вводе, мс (Profiler)                | TODO(student)               | 15,6 (коммит 1 из 20)       |         — |
-| Строк в DOM после ввода `SQ-001`                      | 2 001 (2 000 строк + шапка) | TODO(student), ожидается ≈ 17 |       — |
+| INP при вводе в поиск (Performance → Live metrics), мс | 2 552                       | 176                         |   −93,1 % |
+| Самый долгий коммит при вводе, render, мс (Profiler)  | не снимался                 | 107,5                       |         — |
+| Первый коммит при вводе, мс (Profiler)                | не снимался                 | 15,6 (коммит 1 из 20)       |         — |
+| Строк `role="row"` в DOM после ввода `SQ-001`         | 2 001 (2 000 строк + шапка) | 21 (20 строк + шапка)       |   −99,0 % |
 | Коммит при клике по строке, render, мс                | 9 299,3                     | 118,5                       |   −98,7 % |
 | Коммит при клике по строке, layout effects, мс        | 2 887,5                     | 35,5                        |   −98,8 % |
 
@@ -94,6 +95,9 @@ Lighthouse измеряет только загрузку. Эффект `memo`, 
 | `profiler-click-slow.png`             | Profiler, клик по строке: render 9 299,3 мс, `a2-slow`            |
 | `profiler-click-optimized.png`        | Profiler, клик по строке: render 118,5 мс, `a2-optimized`         |
 | `profiler-typing-optimized.png`       | Profiler, ввод `SQ-001`: первый коммит 15,6 мс, `a2-optimized`    |
+| `profiler-typing-longest-optimized.png`, `profiler-typing-longest-info-optimized.png` | самый долгий коммит при вводе: render 107,5 мс, layout effects 39,2 мс, `a2-optimized` |
+| `performance-live-metrics-optimized.png` | INP 176 мс при вводе в поиск, `a2-optimized`                   |
+| `dom-rows-optimized.png`              | 21 элемент `role="row"` в DOM после ввода `SQ-001`, `a2-optimized` |
 | `analyze-slow.png`                    | `npm run analyze`: recharts в начальной загрузке                  |
 | `analyze-optimized.png`               | `npm run analyze`: recharts «Behind async boundary»               |
 | `network-lazy-chart.png`              | Network: после клика по строке догружаются два JS-чанка           |
