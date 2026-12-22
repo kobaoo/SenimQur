@@ -75,13 +75,37 @@ Lighthouse измеряет только загрузку. Эффект `memo`, 
 5. Скриншоты сохранить в `docs/perf/img/` (`profiler-typing-slow.png`, `profiler-typing-optimized.png`,
    `profiler-click-slow.png`, `profiler-click-optimized.png`).
 
-| Метрика                                        | `a2-slow`            | `a2-optimized`       |
-| ---------------------------------------------- | -------------------- | -------------------- |
-| Число коммитов при наборе 6 символов           | TODO(student)        | TODO(student)        |
-| Самый долгий коммит при наборе, мс             | TODO(student)        | TODO(student)        |
-| Строк `ReadingRow` перерисовано за одну клавишу | TODO(student)        | TODO(student)        |
-| Коммит при клике по строке, мс                 | TODO(student)        | TODO(student)        |
-| Строк `ReadingRow` перерисовано при клике      | TODO(student)        | TODO(student)        |
+| Метрика (10 000 строк, CPU 4×)                        | `a2-slow`                   | `a2-optimized`              | Изменение |
+| ----------------------------------------------------- | --------------------------- | --------------------------- | --------: |
+| INP при вводе в поиск (Performance → Live metrics), мс | 2 552                       | TODO(student)               |         — |
+| Первый коммит при вводе, мс (Profiler)                | TODO(student)               | 15,6 (коммит 1 из 20)       |         — |
+| Строк в DOM после ввода `SQ-001`                      | 2 001 (2 000 строк + шапка) | TODO(student), ожидается ≈ 17 |       — |
+| Коммит при клике по строке, render, мс                | 9 299,3                     | 118,5                       |   −98,7 % |
+| Коммит при клике по строке, layout effects, мс        | 2 887,5                     | 35,5                        |   −98,8 % |
+
+Скриншоты лежат в `docs/perf/img/`:
+
+| Файл                                  | Что на нём                                                        |
+| ------------------------------------- | ----------------------------------------------------------------- |
+| `lighthouse-slow.png`                 | отчёт Lighthouse `a2-slow`                                        |
+| `lighthouse-optimized.png`            | отчёт Lighthouse `a2-optimized`                                   |
+| `performance-live-metrics-slow.png`   | INP 2 552 мс при вводе в поиск, `a2-slow`                         |
+| `console-dom-rows-slow.png`           | `querySelectorAll('[role="row"]').length` = 2001 после ввода `SQ-001`, `a2-slow` |
+| `profiler-click-slow.png`             | Profiler, клик по строке: render 9 299,3 мс, `a2-slow`            |
+| `profiler-click-optimized.png`        | Profiler, клик по строке: render 118,5 мс, `a2-optimized`         |
+| `profiler-typing-optimized.png`       | Profiler, ввод `SQ-001`: первый коммит 15,6 мс, `a2-optimized`    |
+| `analyze-slow.png`                    | `npm run analyze`: recharts в начальной загрузке                  |
+| `analyze-optimized.png`               | `npm run analyze`: recharts «Behind async boundary»               |
+| `network-lazy-chart.png`              | Network: после клика по строке догружаются два JS-чанка           |
+| `profiler-slow-other-commit-a.png`, `profiler-slow-other-commit-b.png` | мелкие коммиты (12,1 и 20,2 мс) из записи `a2-slow`; в отчёте не используются |
+
+Оговорки:
+
+- Коммит при клике в `a2-optimized` (118,5 мс) включает первое монтирование графика, то есть это верхняя оценка. Строка
+  таблицы при этом перерисовывается быстрее.
+- Скриншоты Lighthouse взяты из прогона с медианным Performance. Их TBT (`a2-slow` 11 960 мс, `a2-optimized` 350 мс)
+  не совпадает с медианой по каждой метрике в таблице выше (13 998 и 336 мс): медиана считается отдельно для каждой метрики.
+- INP снят в Performance → Live metrics, а коммиты — в Profiler. Это разные инструменты, напрямую их не сравнивать.
 
 Чего ожидать, чтобы проверить себя: в `a2-slow` каждая клавиша перерисовывает все 10 000 строк. В `a2-optimized`
 при наборе `ReadingsTable` не перерисовывается до паузы 300 мс, а при клике перерисовываются только строки, у
