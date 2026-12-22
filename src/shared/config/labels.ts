@@ -1,4 +1,4 @@
-import type { Building, SensorType, Warning } from "@/shared/types";
+import type { Building, QualityFlag, SensorType, Warning } from "@/shared/types";
 
 export const SENSOR_TYPE_LABELS: Record<SensorType, string> = {
   accelerometer: "Акселерометр",
@@ -19,4 +19,11 @@ export const WARNING_STATUS_LABELS: Record<Warning["status"], string> = {
   new: "Новое",
   acknowledged: "Подтверждено",
   closed: "Закрыто",
+};
+
+export const QUALITY_LABELS: Record<QualityFlag, string> = {
+  ok: "Норма",
+  missing: "Пропуск",
+  reconstructed: "Восстановлено",
+  drift: "Дрейф",
 };

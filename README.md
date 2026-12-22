@@ -24,6 +24,8 @@ npm run dev      # разработка, http://localhost:3000
 | ------------------ | ------------------------------ |
 | `npm run build`    | production-сборка              |
 | `npm start`        | запуск собранного приложения   |
+| `npm run build:profile` | сборка с профилированием React (для замеров в Profiler) |
+| `npm run analyze`  | карта чанков бандла на `http://localhost:4000` |
 | `npm run lint`     | ESLint и проверка границ фич   |
 | `npx tsc --noEmit` | проверка типов                 |
 
@@ -35,15 +37,16 @@ npm run dev      # разработка, http://localhost:3000
 
 | Роль          | Email                    | Видит                                   |
 | ------------- | ------------------------ | --------------------------------------- |
-| Администратор | `admin@senimqur.test`    | все 8 объектов, предупреждения          |
-| Инженер       | `engineer@senimqur.test` | 4 своих объекта, предупреждения по ним  |
+| Администратор | `admin@senimqur.test`    | все 8 объектов, предупреждения, журнал  |
+| Инженер       | `engineer@senimqur.test` | 4 своих объекта, предупреждения и журнал по ним |
 | Наблюдатель   | `viewer@senimqur.test`   | 2 объекта, без раздела предупреждений   |
 
 Общий тестовый пароль указан в [src/mocks/seed.ts](src/mocks/seed.ts).
 
 ## Стек
 
-Next.js 16 (App Router), React 19, TypeScript, Redux Toolkit, MUI. Мок-бэкенд — Route Handlers самого Next.js.
+Next.js 16 (App Router), React 19, TypeScript, Redux Toolkit, MUI, Recharts, react-window. Мок-бэкенд — Route
+Handlers самого Next.js.
 
 ## Структура
 
@@ -51,7 +54,7 @@ Next.js 16 (App Router), React 19, TypeScript, Redux Toolkit, MUI. Мок-бэк
 src/
 ├─ app/        маршруты: тонкие страницы и мок-API (app/api)
 ├─ core/       store, API-клиент, тема, каркас страниц, серверная сессия
-├─ features/   независимые фичи: auth, buildings, warnings
+├─ features/   независимые фичи: auth, buildings, warnings, readings
 ├─ shared/     типы, конфигурация, чистые функции, общие хуки и компоненты
 └─ mocks/      генератор данных и in-memory хранилище
 ```
@@ -64,6 +67,13 @@ src/
 - [Диаграммы архитектуры](docs/architecture/README.md)
 - [Мок-API](docs/api.md)
 - [Принятые решения](docs/DECISIONS.md)
+- [Замеры производительности (A2)](docs/perf/README.md)
+
+## Журнал показаний и производительность (A2)
+
+`/readings` показывает 10 000 последних показаний (`?rows=` от 100 до 20 000) с остатком, выходом за интервал и
+скользящим средним. Исходная медленная версия сохранена под тегом `a2-slow`, оптимизированная — `a2-optimized`;
+каждая оптимизация — отдельный коммит между ними. Замеры и как их повторить: [docs/perf/README.md](docs/perf/README.md).
 
 ## Ограничения
 

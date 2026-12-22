@@ -1,0 +1,83 @@
+// Lighthouse N раз подряд, печатает медиану. Нужен запущенный `npm run build && npm start`.
+// Запуск: node scripts/lighthouse-median.mjs <url> <email> <пароль> <метка> [прогонов=5]
+// Отчёт медианного прогона сохраняется в docs/perf/lighthouse/<метка>.html и .json.
+import { execFileSync } from "node:child_process";
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const [pageUrl, email, password, label, runsArg = "5"] = process.argv.slice(2);
+if (!pageUrl || !email || !password || !label) {
+  console.error("Использование: node scripts/lighthouse-median.mjs <url> <email> <пароль> <метка> [прогонов]");
+  process.exit(1);
+}
+
+const login = await fetch(`${new URL(pageUrl).origin}/api/auth/login`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ email, password }),
+});
+if (!login.ok) throw new Error(`Вход не удался: ${login.status}`);
+const cookie = login.headers.get("set-cookie").split(";")[0];
+
+const METRICS = {
+  performance: (r) => r.categories.performance.score * 100,
+  fcpMs: (r) => r.audits["first-contentful-paint"].numericValue,
+  lcpMs: (r) => r.audits["largest-contentful-paint"].numericValue,
+  tbtMs: (r) => r.audits["total-blocking-time"].numericValue,
+  cls: (r) => r.audits["cumulative-layout-shift"].numericValue,
+  speedIndexMs: (r) => r.audits["speed-index"].numericValue,
+  domNodes: (r) => r.audits["dom-size"].numericValue,
+  mainThreadMs: (r) => r.audits["mainthread-work-breakdown"].numericValue,
+  scriptKb: (r) =>
+    r.audits["resource-summary"].details.items.find((i) => i.resourceType === "script")
+      .transferSize / 1024,
+};
+
+const workDir = join(tmpdir(), `lh-${label}`);
+rmSync(workDir, { recursive: true, force: true });
+mkdirSync(workDir, { recursive: true });
+// Через файл, а не строкой: на Windows оболочка портит кавычки в JSON.
+const headersFile = join(workDir, "headers.json");
+writeFileSync(headersFile, JSON.stringify({ Cookie: cookie }));
+
+const runs = [];
+for (let i = 1; i <= Number(runsArg); i++) {
+  const base = join(workDir, `run-${i}`);
+  execFileSync(
+    "npx",
+    [
+      "--yes",
+      "lighthouse@12",
+      pageUrl,
+      "--quiet",
+      "--only-categories=performance",
+      "--output=json",
+      "--output=html",
+      `--output-path=${base}`,
+      `--extra-headers=${headersFile}`,
+      "--chrome-flags=--headless=new",
+    ],
+    { stdio: "inherit", shell: process.platform === "win32" },
+  );
+  const report = JSON.parse(readFileSync(`${base}.report.json`, "utf8"));
+  const values = Object.fromEntries(Object.entries(METRICS).map(([k, get]) => [k, get(report)]));
+  runs.push({ base, values });
+  console.log(`прогон ${i}:`, values);
+}
+
+const median = (list) => {
+  const sorted = [...list].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)];
+};
+const summary = Object.fromEntries(
+  Object.keys(METRICS).map((k) => [k, Number(median(runs.map((r) => r.values[k])).toFixed(3))]),
+);
+
+// Отчёт сохраняем от прогона с медианным Performance, чтобы скриншот соответствовал таблице.
+const medianRun = runs.find((r) => r.values.performance === summary.performance) ?? runs[0];
+mkdirSync("docs/perf/lighthouse", { recursive: true });
+copyFileSync(`${medianRun.base}.report.html`, `docs/perf/lighthouse/${label}.html`);
+copyFileSync(`${medianRun.base}.report.json`, `docs/perf/lighthouse/${label}.json`);
+
+console.log(`\nМедиана (${label}):`, JSON.stringify(summary));

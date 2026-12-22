@@ -1,12 +1,14 @@
 import { combineReducers, configureStore, type UnknownAction } from "@reduxjs/toolkit";
 import { authReducer, login, logout } from "@/features/auth";
 import { buildingsReducer } from "@/features/buildings";
+import { readingsReducer } from "@/features/readings";
 import { warningsReducer } from "@/features/warnings";
 
 const appReducer = combineReducers({
   auth: authReducer,
   buildings: buildingsReducer,
   warnings: warningsReducer,
+  readings: readingsReducer,
 });
 
 export type RootState = ReturnType<typeof appReducer>;
@@ -21,7 +23,15 @@ function rootReducer(state: RootState | undefined, action: UnknownAction): RootS
 // Фабрика, а не глобальный store: на сервере один модуль обслуживает всех
 // пользователей, и общий экземпляр смешал бы их данные.
 export function makeStore() {
-  return configureStore({ reducer: rootReducer });
+  return configureStore({
+    reducer: rootReducer,
+    // Dev-проверки обходят весь store на каждом действии; на 10 000 строк журнала это секунды.
+    middleware: (getDefault) =>
+      getDefault({
+        immutableCheck: { ignoredPaths: ["readings.items"] },
+        serializableCheck: { ignoredPaths: ["readings.items"] },
+      }),
+  });
 }
 
 export type AppStore = ReturnType<typeof makeStore>;
