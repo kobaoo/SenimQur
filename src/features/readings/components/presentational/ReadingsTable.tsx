@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
 import TableSortLabel from "@mui/material/TableSortLabel";
 import Typography from "@mui/material/Typography";
+import { memo } from "react";
 import type { AnalyzedReading, ReadingSort, ReadingSortKey } from "@/shared/lib/readingsAnalysis";
 import { GRID_COLUMNS, TABLE_HEIGHT } from "./columns";
 import { ReadingRow } from "./ReadingRow";
@@ -25,7 +26,13 @@ const COLUMNS: { label: string; sortKey?: ReadingSortKey }[] = [
   { label: "Качество" },
 ];
 
-export function ReadingsTable({ rows, sort, selectedSensorId, onSort, onSelect }: ReadingsTableProps) {
+export const ReadingsTable = memo(function ReadingsTable({
+  rows,
+  sort,
+  selectedSensorId,
+  onSort,
+  onSelect,
+}: ReadingsTableProps) {
   return (
     <Paper variant="outlined" role="table" aria-label="Журнал показаний" aria-rowcount={rows.length}>
       <Box
@@ -82,4 +89,4 @@ export function ReadingsTable({ rows, sort, selectedSensorId, onSort, onSelect }
       )}
     </Paper>
   );
-}
+});

@@ -1,6 +1,6 @@
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutlineOutlined";
 import Box from "@mui/material/Box";
-import type { CSSProperties } from "react";
+import { memo, type CSSProperties } from "react";
 import { QUALITY_LABELS, SENSOR_TYPE_LABELS } from "@/shared/config/labels";
 import { formatDateTime } from "@/shared/lib/format";
 import type { AnalyzedReading } from "@/shared/lib/readingsAnalysis";
@@ -17,7 +17,12 @@ function formatNumber(value: number | null, digits = 3): string {
   return value === null ? "—" : value.toFixed(digits);
 }
 
-export function ReadingRow({ row, isSelected, onSelect, style }: ReadingRowProps) {
+export const ReadingRow = memo(function ReadingRow({
+  row,
+  isSelected,
+  onSelect,
+  style,
+}: ReadingRowProps) {
   return (
     <Box
       role="row"
@@ -69,4 +74,4 @@ export function ReadingRow({ row, isSelected, onSelect, style }: ReadingRowProps
       <div role="cell">{QUALITY_LABELS[row.quality]}</div>
     </Box>
   );
-}
+});

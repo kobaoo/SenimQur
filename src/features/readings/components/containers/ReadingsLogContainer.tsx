@@ -2,7 +2,7 @@
 
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   analyzeReadings,
   filterReadings,
@@ -11,6 +11,7 @@ import {
   summarizeReadings,
   type ReadingFilters,
   type ReadingSort,
+  type ReadingSortKey,
 } from "@/shared/lib/readingsAnalysis";
 import { AsyncContent } from "@/shared/ui/AsyncContent";
 import { useReadings } from "../../hooks/useReadings";
@@ -36,6 +37,17 @@ export function ReadingsLogContainer({ rows }: { rows: number }) {
     [analyzed, selectedSensorId],
   );
 
+  const handleSort = useCallback((key: ReadingSortKey) => {
+    setSort((current) => ({
+      key,
+      direction: current.key === key && current.direction === "desc" ? "asc" : "desc",
+    }));
+  }, []);
+
+  const handleSelect = useCallback((sensorId: string) => {
+    setSelectedSensorId((current) => (current === sensorId ? null : sensorId));
+  }, []);
+
   return (
     <AsyncContent status={status} error={error} onRetry={reload}>
       <Stack spacing={2}>
@@ -55,13 +67,8 @@ export function ReadingsLogContainer({ rows }: { rows: number }) {
           rows={visible}
           sort={sort}
           selectedSensorId={selectedSensorId}
-          onSort={(key) =>
-            setSort({
-              key,
-              direction: sort.key === key && sort.direction === "desc" ? "asc" : "desc",
-            })
-          }
-          onSelect={(sensorId) => setSelectedSensorId(sensorId)}
+          onSort={handleSort}
+          onSelect={handleSelect}
         />
       </Stack>
     </AsyncContent>

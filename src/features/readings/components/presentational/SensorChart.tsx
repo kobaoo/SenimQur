@@ -3,6 +3,7 @@
 import Paper from "@mui/material/Paper";
 import { useTheme } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
+import { memo } from "react";
 import {
   Area,
   CartesianGrid,
@@ -22,7 +23,7 @@ interface SensorChartProps {
   points: AnalyzedReading[];
 }
 
-export function SensorChart({ title, points }: SensorChartProps) {
+export const SensorChart = memo(function SensorChart({ title, points }: SensorChartProps) {
   const { palette } = useTheme();
   return (
     <Paper variant="outlined" sx={{ p: 2 }}>
@@ -64,4 +65,4 @@ export function SensorChart({ title, points }: SensorChartProps) {
       </ResponsiveContainer>
     </Paper>
   );
-}
+});

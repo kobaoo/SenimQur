@@ -1,6 +1,7 @@
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import { memo } from "react";
 import type { ReadingsSummary } from "@/shared/lib/readingsAnalysis";
 
 function Metric({ label, value }: { label: string; value: string }) {
@@ -16,7 +17,11 @@ function Metric({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function ReadingsSummaryBar({ summary }: { summary: ReadingsSummary }) {
+export const ReadingsSummaryBar = memo(function ReadingsSummaryBar({
+  summary,
+}: {
+  summary: ReadingsSummary;
+}) {
   return (
     <Paper variant="outlined" sx={{ p: 2 }}>
       <Stack direction="row" spacing={4} useFlexGap sx={{ flexWrap: "wrap" }}>
@@ -27,4 +32,4 @@ export function ReadingsSummaryBar({ summary }: { summary: ReadingsSummary }) {
       </Stack>
     </Paper>
   );
-}
+});
