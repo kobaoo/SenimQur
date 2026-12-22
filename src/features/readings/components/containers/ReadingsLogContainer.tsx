@@ -1,8 +1,9 @@
 "use client";
 
+import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { useCallback, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useMemo, useState } from "react";
 import { useDebounce } from "@/shared/hooks/useDebounce";
 import {
   analyzeReadings,
@@ -19,7 +20,10 @@ import { useReadings } from "../../hooks/useReadings";
 import { ReadingsFilters } from "../presentational/ReadingsFilters";
 import { ReadingsSummaryBar } from "../presentational/ReadingsSummaryBar";
 import { ReadingsTable } from "../presentational/ReadingsTable";
-import { SensorChart } from "../presentational/SensorChart";
+
+const SensorChart = lazy(() =>
+  import("../presentational/SensorChart").then((module) => ({ default: module.SensorChart })),
+);
 
 export function ReadingsLogContainer({ rows }: { rows: number }) {
   const { readings, status, error, reload } = useReadings(rows);
@@ -58,10 +62,12 @@ export function ReadingsLogContainer({ rows }: { rows: number }) {
         <ReadingsFilters filters={filters} onChange={setFilters} />
         <ReadingsSummaryBar summary={summary} />
         {chartPoints.length > 0 ? (
-          <SensorChart
-            title={`Датчик ${chartPoints[0].serial}: измерение и прогноз`}
-            points={chartPoints}
-          />
+          <Suspense fallback={<Skeleton variant="rounded" height={316} />}>
+            <SensorChart
+              title={`Датчик ${chartPoints[0].serial}: измерение и прогноз`}
+              points={chartPoints}
+            />
+          </Suspense>
         ) : (
           <Typography color="text.secondary">
             Нажмите на строку, чтобы построить график датчика.
