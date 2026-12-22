@@ -3,6 +3,7 @@
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useCallback, useMemo, useState } from "react";
+import { useDebounce } from "@/shared/hooks/useDebounce";
 import {
   analyzeReadings,
   filterReadings,
@@ -26,10 +27,13 @@ export function ReadingsLogContainer({ rows }: { rows: number }) {
   const [sort, setSort] = useState<ReadingSort>({ key: "ts", direction: "desc" });
   const [selectedSensorId, setSelectedSensorId] = useState<string | null>(null);
 
+  const query = useDebounce(filters.query);
+  const { quality, sensorType, outsideOnly } = filters;
+
   const analyzed = useMemo(() => analyzeReadings(readings), [readings]);
   const visible = useMemo(
-    () => sortReadings(filterReadings(analyzed, filters), sort),
-    [analyzed, filters, sort],
+    () => sortReadings(filterReadings(analyzed, { query, quality, sensorType, outsideOnly }), sort),
+    [analyzed, query, quality, sensorType, outsideOnly, sort],
   );
   const summary = useMemo(() => summarizeReadings(visible), [visible]);
   const chartPoints = useMemo(
