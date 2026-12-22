@@ -11,7 +11,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { ThemeToggle } from "@/core/theme/ThemeToggle";
 import { RequireRole, UserMenuContainer } from "@/features/auth";
-import { WARNING_ROLES } from "@/shared/config/roles";
+import { READINGS_ROLES, WARNING_ROLES } from "@/shared/config/roles";
 
 function NavLink({ href, children }: { href: string; children: ReactNode }) {
   const isActive = usePathname().startsWith(href);
@@ -42,6 +42,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <NavLink href="/buildings">Объекты</NavLink>
             <RequireRole roles={WARNING_ROLES}>
               <NavLink href="/warnings">Предупреждения</NavLink>
+            </RequireRole>
+            <RequireRole roles={READINGS_ROLES}>
+              <NavLink href="/readings">Журнал</NavLink>
             </RequireRole>
           </Box>
           <ThemeToggle />
