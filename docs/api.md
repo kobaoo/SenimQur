@@ -11,8 +11,12 @@
 | GET   | `/api/buildings/:id` | любой вошедший        | `BuildingDetails`                          |
 | GET   | `/api/warnings`      | admin, engineer       | `WarningListItem[]`, только свои объекты   |
 | PATCH | `/api/warnings/:id`  | admin, engineer       | `WarningChangeResult`                      |
+| GET   | `/api/readings`      | admin, engineer       | `ReadingLogRow[]`, последние `rows` строк  |
 
 Тело PATCH: `{ "action": "acknowledge" }` или `{ "action": "close" }`.
+
+`/api/readings?rows=10000` — журнал показаний по всем доступным датчикам, новые сверху. `rows` от 100 до 20 000,
+по умолчанию 10 000. В каждой строке есть прогноз заглушки и границы интервала 95 %.
 
 ## Ошибки
 
