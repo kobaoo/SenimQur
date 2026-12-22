@@ -30,13 +30,11 @@ function VirtualRow({
   onSelect,
 }: RowComponentProps<VirtualRowProps>) {
   const row = rows[index];
+  // react-window создаёт style заново на каждый рендер; внутрь memo-строки его не передаём.
   return (
-    <ReadingRow
-      row={row}
-      isSelected={row.sensorId === selectedSensorId}
-      onSelect={onSelect}
-      style={style}
-    />
+    <div role="presentation" style={style}>
+      <ReadingRow row={row} isSelected={row.sensorId === selectedSensorId} onSelect={onSelect} />
+    </div>
   );
 }
 
