@@ -37,7 +37,7 @@ npm run dev      # разработка, http://localhost:3000
 
 | Роль          | Email                    | Видит                                   |
 | ------------- | ------------------------ | --------------------------------------- |
-| Администратор | `admin@senimqur.test`    | все 8 объектов, предупреждения, журнал  |
+| Администратор | `admin@senimqur.test`    | все 8 объектов, предупреждения, журнал, пользователи |
 | Инженер       | `engineer@senimqur.test` | 4 своих объекта, предупреждения и журнал по ним |
 | Наблюдатель   | `viewer@senimqur.test`   | 2 объекта, без раздела предупреждений   |
 
@@ -54,9 +54,10 @@ Handlers самого Next.js.
 src/
 ├─ app/        маршруты: тонкие страницы и мок-API (app/api)
 ├─ core/       store, API-клиент, тема, каркас страниц, серверная сессия
-├─ features/   независимые фичи: auth, buildings, warnings, readings
+├─ features/   независимые фичи: auth, buildings, sensors, warnings, readings, users
 ├─ shared/     типы, конфигурация, чистые функции, общие хуки и компоненты
-└─ mocks/      генератор данных и in-memory хранилище
+├─ mocks/      генератор данных и in-memory хранилище
+└─ proxy.ts    проверка сессии и роли до отрисовки страницы
 ```
 
 Каждая фича состоит из `components/containers`, `components/presentational`, `hooks`, `store`, `services` и
@@ -65,6 +66,8 @@ src/
 ## Документация
 
 - [Диаграммы архитектуры](docs/architecture/README.md)
+- [Маршрутизация (A3)](docs/architecture/routing.md)
+- [Роли и права (A3)](docs/architecture/rbac.md)
 - [Мок-API](docs/api.md)
 - [Принятые решения](docs/DECISIONS.md)
 - [Замеры производительности (A2)](docs/perf/README.md)

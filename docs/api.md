@@ -9,9 +9,14 @@
 | GET   | `/api/auth/me`       | любой вошедший        | `User`                                     |
 | GET   | `/api/buildings`     | любой вошедший        | `BuildingSummary[]`, только свои объекты   |
 | GET   | `/api/buildings/:id` | любой вошедший        | `BuildingDetails`                          |
+| GET   | `/api/buildings/:id/sensors/:sensorId` | любой вошедший | `SensorSeries`: датчик и ряд с прогнозом |
+| GET   | `/api/users`         | admin                 | `User[]`                                   |
 | GET   | `/api/warnings`      | admin, engineer       | `WarningListItem[]`, только свои объекты   |
 | PATCH | `/api/warnings/:id`  | admin, engineer       | `WarningChangeResult`                      |
 | GET   | `/api/readings`      | admin, engineer       | `ReadingLogRow[]`, последние `rows` строк  |
+
+`/api/buildings` принимает `q`, `condition`, `sort` (`name`, `condition`, `warnings`); ряд датчика — `days`
+(1, 7, 30, 90) и `level` (90, 95). Неизвестные значения заменяются значениями по умолчанию.
 
 Тело PATCH: `{ "action": "acknowledge" }` или `{ "action": "close" }`.
 
@@ -27,7 +32,7 @@
 | 400 | неизвестное действие                                               |
 | 401 | нет сессии, она истекла или подпись неверна; неверный пароль       |
 | 403 | роль не подходит или объект не назначен пользователю               |
-| 404 | объект или предупреждение не найдены                               |
+| 404 | объект, датчик или предупреждение не найдены                               |
 | 409 | действие недоступно в текущем статусе                              |
 | 500 | демонстрационная ошибка: параметр `?fail=1`                        |
 
