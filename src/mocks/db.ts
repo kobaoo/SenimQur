@@ -1,5 +1,7 @@
+import { CONDITION_ORDER } from "@/shared/config/conditionCategories";
 import { worstCondition } from "@/shared/lib/classifyCondition";
 import { predictInterval, type FittedModel } from "@/shared/lib/standInForecast";
+import type { BuildingQuery, SeriesQuery } from "@/shared/lib/urlQuery";
 import type {
   BuildingDetails,
   BuildingSummary,
@@ -8,6 +10,7 @@ import type {
   Reading,
   ReadingLogRow,
   Sensor,
+  SensorSeries,
   User,
   Warning,
   WarningAction,
@@ -100,8 +103,39 @@ function toWarningItem(warning: Warning): WarningListItem {
   };
 }
 
-export function listBuildings(user: User): BuildingSummary[] {
-  return seedBuildings.filter((b) => canAccessBuilding(user, b.id)).map(toSummary);
+export function listBuildings(user: User, query: BuildingQuery): BuildingSummary[] {
+  const text = query.q.trim().toLowerCase();
+  return seedBuildings
+    .filter((b) => canAccessBuilding(user, b.id))
+    .map(toSummary)
+    .filter(
+      (b) =>
+        (query.condition === "all" || b.condition === query.condition) &&
+        `${b.name} ${b.address}`.toLowerCase().includes(text),
+    )
+    .sort((a, b) => {
+      if (query.sort === "condition") {
+        return CONDITION_ORDER.indexOf(b.condition) - CONDITION_ORDER.indexOf(a.condition);
+      }
+      if (query.sort === "warnings") return b.newWarningsCount - a.newWarningsCount;
+      return a.name.localeCompare(b.name, "ru");
+    });
+}
+
+/** null — датчика нет или он установлен в другом здании. */
+export function getSensorSeries(
+  buildingId: string,
+  sensorId: string,
+  { days, level }: SeriesQuery,
+): SensorSeries | null {
+  const sensor = db.sensors.find((s) => s.id === sensorId && s.buildingId === buildingId);
+  if (!sensor) return null;
+
+  const points = db.readings[sensorId].slice(-days * 24).map((reading) => ({
+    ...reading,
+    ...predictInterval(db.models[sensorId], reading.temperature, level === 90 ? 0.9 : 0.95),
+  }));
+  return { sensor, points };
 }
 
 export function getBuildingDetails(id: string): BuildingDetails | null {

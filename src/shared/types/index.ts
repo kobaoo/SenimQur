@@ -132,3 +132,15 @@ export interface ReadingLogRow {
   lower: number;
   upper: number;
 }
+
+export interface SeriesPoint extends Reading {
+  predicted: number;
+  lower: number;
+  upper: number;
+}
+
+/** Датчик и его ряд с прогнозом за выбранный период. */
+export interface SensorSeries {
+  sensor: Sensor;
+  points: SeriesPoint[];
+}
