@@ -2,6 +2,7 @@ import { combineReducers, configureStore, type UnknownAction } from "@reduxjs/to
 import { authReducer, login, logout } from "@/features/auth";
 import { buildingsReducer } from "@/features/buildings";
 import { readingsReducer } from "@/features/readings";
+import { registrationReducer } from "@/features/registration";
 import { sensorsReducer } from "@/features/sensors";
 import { usersReducer } from "@/features/users";
 import { warningsReducer } from "@/features/warnings";
@@ -11,6 +12,7 @@ const appReducer = combineReducers({
   buildings: buildingsReducer,
   warnings: warningsReducer,
   readings: readingsReducer,
+  registration: registrationReducer,
   sensors: sensorsReducer,
   users: usersReducer,
 });
