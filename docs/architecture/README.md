@@ -1,6 +1,6 @@
 # Архитектура
 
-Отдельно описаны [маршрутизация](routing.md) и [роли и права](rbac.md).
+Отдельно описаны [маршрутизация](routing.md), [роли и права](rbac.md) и [форма подключения объекта](form.md).
 
 ## 1. Слои и зависимости
 
@@ -11,7 +11,7 @@ flowchart TD
   app["app — маршруты и страницы"] --> core
   app --> features
   core["core — store, API-клиент, тема, каркас"] -->|"только index.ts"| features
-  features["features — auth, buildings, sensors, warnings, readings, users"] -->|"хуки store, apiRequest"| core
+  features["features — auth, buildings, sensors, warnings, readings, users, registration"] -->|"хуки store, apiRequest"| core
   features --> shared["shared — типы, конфиг, чистые функции, UI"]
   core --> shared
   api["app/api — мок-бэкенд"] --> mocks["mocks — генератор и хранилище"]

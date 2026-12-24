@@ -11,6 +11,7 @@ flowchart TD
 
   app --> dashboard["/dashboard"]
   app --> buildings["/buildings?q=&condition=&sort="]
+  app --> new["/buildings/new — admin, engineer"]
   app --> card["buildings/[id]/layout: шапка объекта и вкладки"]
   app --> warnings["/warnings — admin, engineer"]
   app --> readings["/readings?rows= — admin, engineer"]

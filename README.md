@@ -45,7 +45,7 @@ npm run dev      # разработка, http://localhost:3000
 
 ## Стек
 
-Next.js 16 (App Router), React 19, TypeScript, Redux Toolkit, MUI, Recharts, react-window. Мок-бэкенд — Route
+Next.js 16 (App Router), React 19, TypeScript, Redux Toolkit, React Hook Form, Zod, MUI, Recharts, react-window. Мок-бэкенд — Route
 Handlers самого Next.js.
 
 ## Структура
@@ -54,7 +54,8 @@ Handlers самого Next.js.
 src/
 ├─ app/        маршруты: тонкие страницы и мок-API (app/api)
 ├─ core/       store, API-клиент, тема, каркас страниц, серверная сессия
-├─ features/   независимые фичи: auth, buildings, sensors, warnings, readings, users
+├─ features/   независимые фичи: auth, buildings, sensors, warnings, readings, users,
+│              registration
 ├─ shared/     типы, конфигурация, чистые функции, общие хуки и компоненты
 ├─ mocks/      генератор данных и in-memory хранилище
 └─ proxy.ts    проверка сессии и роли до отрисовки страницы
@@ -68,6 +69,9 @@ src/
 - [Диаграммы архитектуры](docs/architecture/README.md)
 - [Маршрутизация (A3)](docs/architecture/routing.md)
 - [Роли и права (A3)](docs/architecture/rbac.md)
+- [Форма подключения объекта (A4)](docs/architecture/form.md)
+- [Правила валидации (A4)](docs/validation-rules.md)
+- [Сценарии проверки формы (A4)](docs/form-test-scenarios.md)
 - [Мок-API](docs/api.md)
 - [Принятые решения](docs/DECISIONS.md)
 - [Замеры производительности (A2)](docs/perf/README.md)
@@ -78,6 +82,13 @@ src/
 скользящим средним. Исходная медленная версия сохранена под тегом `a2-slow`, оптимизированная — `a2-optimized`;
 каждая оптимизация — отдельный коммит между ними. Замеры и как их повторить: [docs/perf/README.md](docs/perf/README.md).
 
+## Подключение объекта (A4)
+
+`/buildings/new` — мастер из четырёх шагов и экрана проверки: объект, шлюзы и датчики, модель прогноза, правила
+предупреждений. Доступен администратору и инженеру. Для проверки: `SQ-0001` — занятый номер, `SQ-1503` — сбой
+сервиса проверки, `SQ-9001` — свободный.
+
 ## Ограничения
 
-Состояние мок-бэкенда хранится в памяти: после перезапуска сервера предупреждения возвращаются к исходным.
+Состояние мок-бэкенда хранится в памяти: после перезапуска сервера предупреждения возвращаются к исходным, а
+подключённые через форму объекты исчезают.
