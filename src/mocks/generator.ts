@@ -1,3 +1,4 @@
+import { SENSOR_DEFAULTS } from "@/shared/config/sensorDefaults";
 import type { QualityFlag, Reading, Sensor, SensorType } from "@/shared/types";
 import { createRandom, gaussian } from "./prng";
 import { seedBuildings, seedDamage } from "./seed";
@@ -13,21 +14,17 @@ const DAMAGE_START_HOUR = 75 * 24;
 const DRIFT_FAULT_HOURS = 12;
 
 interface SensorProfile {
-  unit: string;
   base: number;
   tempCoefficient: number;
   sigma: number;
-  sampleRateSec: number;
-  fixedWarn: number;
-  fixedCritical: number;
 }
 
 const PROFILES: Record<SensorType, SensorProfile> = {
-  accelerometer: { unit: "мм/с²", base: 12, tempCoefficient: 0.05, sigma: 0.4, sampleRateSec: 1, fixedWarn: 16, fixedCritical: 20 },
-  strain: { unit: "мкε", base: 120, tempCoefficient: 2.2, sigma: 4, sampleRateSec: 60, fixedWarn: 200, fixedCritical: 240 },
-  inclinometer: { unit: "мм/м", base: 1.2, tempCoefficient: 0.01, sigma: 0.05, sampleRateSec: 300, fixedWarn: 2, fixedCritical: 2.5 },
-  crack: { unit: "мм", base: 0.4, tempCoefficient: -0.004, sigma: 0.015, sampleRateSec: 3600, fixedWarn: 0.7, fixedCritical: 0.9 },
-  temperature_humidity: { unit: "°C", base: 0, tempCoefficient: 1, sigma: 0.4, sampleRateSec: 600, fixedWarn: 40, fixedCritical: 50 },
+  accelerometer: { base: 12, tempCoefficient: 0.05, sigma: 0.4 },
+  strain: { base: 120, tempCoefficient: 2.2, sigma: 4 },
+  inclinometer: { base: 1.2, tempCoefficient: 0.01, sigma: 0.05 },
+  crack: { base: 0.4, tempCoefficient: -0.004, sigma: 0.015 },
+  temperature_humidity: { base: 0, tempCoefficient: 1, sigma: 0.4 },
 };
 
 const SENSOR_TYPES = Object.keys(PROFILES) as SensorType[];
@@ -50,7 +47,6 @@ export function generateSensors(): Sensor[] {
     const count = 5 + Math.floor(random() * 4); // 5–8 датчиков
     for (let i = 0; i < count; i++) {
       const type = SENSOR_TYPES[i % SENSOR_TYPES.length];
-      const profile = PROFILES[type];
       const number = sensors.length + 1;
       sensors.push({
         id: `s${number}`,
@@ -59,10 +55,7 @@ export function generateSensors(): Sensor[] {
         serial: `SQ-${String(number).padStart(4, "0")}`,
         type,
         location: LOCATIONS[i],
-        unit: profile.unit,
-        sampleRateSec: profile.sampleRateSec,
-        fixedWarn: profile.fixedWarn,
-        fixedCritical: profile.fixedCritical,
+        ...SENSOR_DEFAULTS[type],
       });
     }
   }

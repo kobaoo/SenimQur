@@ -1,4 +1,4 @@
-import type { Building, QualityFlag, SensorType, Warning } from "@/shared/types";
+import type { Building, ExogenousInput, QualityFlag, SensorType, Warning } from "@/shared/types";
 
 export const SENSOR_TYPE_LABELS: Record<SensorType, string> = {
   accelerometer: "Акселерометр",
@@ -6,6 +6,12 @@ export const SENSOR_TYPE_LABELS: Record<SensorType, string> = {
   inclinometer: "Инклинометр",
   crack: "Трещиномер",
   temperature_humidity: "Температура и влажность",
+};
+
+export const EXOGENOUS_INPUT_LABELS: Record<ExogenousInput, string> = {
+  temperature: "Температура",
+  humidity: "Влажность",
+  load: "Нагрузка",
 };
 
 export const STRUCTURE_LABELS: Record<Building["structureType"], string> = {

@@ -33,13 +33,31 @@ export interface Building {
   seismicZone: number;
   condition: ConditionCategory;
   engineerId: string;
+  reconstructionYear?: number;
+  /** Настройки прогноза; есть у объектов, подключённых через мастер. */
+  monitoring?: MonitoringConfig;
+}
+
+export type ModelFamily = "MLP" | "CNN" | "LSTM" | "Transformer" | "GNN" | "PINN";
+
+export type ExogenousInput = "temperature" | "humidity" | "load";
+
+export interface MonitoringConfig {
+  family: ModelFamily;
+  horizonHours: number;
+  level: 90 | 95;
+  inputs: ExogenousInput[];
+  /** Сколько точек подряд вне интервала означает устойчивое отклонение. */
+  k: number;
 }
 
 export interface EdgeNode {
   id: string;
   buildingId: string;
   status: "online" | "offline";
-  lastSeen: string;
+  /** null — шлюз зарегистрирован, но ещё не выходил на связь. */
+  lastSeen: string | null;
+  location?: string;
 }
 
 export interface Sensor {
@@ -89,7 +107,7 @@ export interface SensorWithCondition extends Sensor {
 
 export interface BuildingDetails extends BuildingSummary {
   engineerName: string;
-  gateway: EdgeNode;
+  gateways: EdgeNode[];
   sensors: SensorWithCondition[];
 }
 
@@ -98,6 +116,11 @@ export interface WarningListItem extends Warning {
   sensorSerial: string;
   sensorType: SensorType;
   unit: string;
+}
+
+export interface EngineerOption {
+  id: string;
+  name: string;
 }
 
 export type WarningAction = "acknowledge" | "close";

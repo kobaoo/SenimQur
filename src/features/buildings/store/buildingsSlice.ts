@@ -1,7 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { toApiErrorInfo } from "@/core/api/client";
 import { createAppAsyncThunk } from "@/core/store/createAppAsyncThunk";
-import { warningStatusChanged } from "@/shared/events/domainEvents";
+import { buildingRegistered, warningStatusChanged } from "@/shared/events/domainEvents";
 import { DEFAULT_BUILDING_QUERY, type BuildingQuery } from "@/shared/lib/urlQuery";
 import type { BuildingDetails, BuildingSummary } from "@/shared/types";
 import { buildingsService } from "../services/buildingsService";
@@ -111,6 +111,10 @@ const buildingsSlice = createSlice({
         if (action.meta.aborted || state.details.requestId !== action.meta.requestId) return;
         state.details.status = "failed";
         state.details.error = action.payload?.message ?? "Не удалось загрузить объект";
+      })
+
+      .addCase(buildingRegistered, (state, action) => {
+        if (state.status === "succeeded") state.items.push(action.payload);
       })
 
       // Связь с фичей warnings: слайс слушает общее событие и ничего не знает об отправителе.

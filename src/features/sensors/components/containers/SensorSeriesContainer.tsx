@@ -1,5 +1,6 @@
 "use client";
 
+import Alert from "@mui/material/Alert";
 import Skeleton from "@mui/material/Skeleton";
 import Stack from "@mui/material/Stack";
 import { lazy, Suspense } from "react";
@@ -29,7 +30,10 @@ export function SensorSeriesContainer({ buildingId, sensorId }: SensorSeriesCont
         onLevelChange={(level) => setParam("level", String(level))}
       />
       <AsyncContent status={status} error={error} onRetry={reload} skeletonRows={6}>
-        {series && (
+        {series?.points.length === 0 && (
+          <Alert severity="info">Датчик зарегистрирован, но показаний от него ещё не было</Alert>
+        )}
+        {series && series.points.length > 0 && (
           <Suspense fallback={<Skeleton variant="rounded" height={320} />}>
             <SensorChart
               title={`${series.sensor.serial} — ${SENSOR_TYPE_LABELS[series.sensor.type]}, ${series.sensor.unit}`}

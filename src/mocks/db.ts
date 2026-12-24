@@ -1,12 +1,20 @@
 import { CONDITION_ORDER } from "@/shared/config/conditionCategories";
+import { SENSOR_DEFAULTS } from "@/shared/config/sensorDefaults";
 import { worstCondition } from "@/shared/lib/classifyCondition";
 import { predictInterval, type FittedModel } from "@/shared/lib/standInForecast";
 import type { BuildingQuery, SeriesQuery } from "@/shared/lib/urlQuery";
+import {
+  normalizeIdentifier,
+  type IdentifierField,
+  type RegistrationValues,
+} from "@/shared/schemas/registration";
 import type {
+  Building,
   BuildingDetails,
   BuildingSummary,
   ConditionCategory,
   EdgeNode,
+  EngineerOption,
   Reading,
   ReadingLogRow,
   Sensor,
@@ -21,7 +29,10 @@ import { evaluateSensor, fitSensorModel } from "./evaluateSensor";
 import { generateReadings, generateSensors, SERIES_END_MS } from "./generator";
 import { seedBuildings, seedUsers } from "./seed";
 
+type StoredBuilding = Omit<Building, "condition">;
+
 interface MockDb {
+  buildings: StoredBuilding[];
   sensors: Sensor[];
   gateways: EdgeNode[];
   warnings: Warning[];
@@ -58,7 +69,7 @@ function createDb(): MockDb {
       status: "new",
     });
   }
-  return { sensors, gateways, warnings, readings, models };
+  return { buildings: [...seedBuildings], sensors, gateways, warnings, readings, models };
 }
 
 // Next.js может загрузить модуль отдельно для разных маршрутов и при hot reload.
@@ -67,7 +78,13 @@ const globalStore = globalThis as typeof globalThis & { senimqurDb?: MockDb };
 const db = (globalStore.senimqurDb ??= createDb());
 
 export function canAccessBuilding(user: User, buildingId: string): boolean {
-  return user.role === "admin" || user.buildingIds.includes(buildingId);
+  return user.role === "admin" || accessibleBuildingIds(user).includes(buildingId);
+}
+
+/** Назначенные объекты и те, которые пользователь ведёт как инженер. */
+export function accessibleBuildingIds(user: User): string[] {
+  const managed = db.buildings.filter((b) => b.engineerId === user.id).map((b) => b.id);
+  return [...new Set([...user.buildingIds, ...managed])];
 }
 
 // Закрытое предупреждение = инженер проверил датчик, поэтому на состояние оно больше не влияет.
@@ -79,7 +96,7 @@ function sensorCondition(sensorId: string): ConditionCategory {
   );
 }
 
-function toSummary(building: (typeof seedBuildings)[number]): BuildingSummary {
+function toSummary(building: StoredBuilding): BuildingSummary {
   const sensors = db.sensors.filter((s) => s.buildingId === building.id);
   return {
     ...building,
@@ -93,7 +110,7 @@ function toSummary(building: (typeof seedBuildings)[number]): BuildingSummary {
 
 function toWarningItem(warning: Warning): WarningListItem {
   const sensor = db.sensors.find((s) => s.id === warning.sensorId)!;
-  const building = seedBuildings.find((b) => b.id === warning.buildingId)!;
+  const building = db.buildings.find((b) => b.id === warning.buildingId)!;
   return {
     ...warning,
     buildingName: building.name,
@@ -105,7 +122,7 @@ function toWarningItem(warning: Warning): WarningListItem {
 
 export function listBuildings(user: User, query: BuildingQuery): BuildingSummary[] {
   const text = query.q.trim().toLowerCase();
-  return seedBuildings
+  return db.buildings
     .filter((b) => canAccessBuilding(user, b.id))
     .map(toSummary)
     .filter(
@@ -131,7 +148,7 @@ export function getSensorSeries(
   const sensor = db.sensors.find((s) => s.id === sensorId && s.buildingId === buildingId);
   if (!sensor) return null;
 
-  const points = db.readings[sensorId].slice(-days * 24).map((reading) => ({
+  const points = (db.readings[sensorId] ?? []).slice(-days * 24).map((reading) => ({
     ...reading,
     ...predictInterval(db.models[sensorId], reading.temperature, level === 90 ? 0.9 : 0.95),
   }));
@@ -139,12 +156,12 @@ export function getSensorSeries(
 }
 
 export function getBuildingDetails(id: string): BuildingDetails | null {
-  const building = seedBuildings.find((b) => b.id === id);
+  const building = db.buildings.find((b) => b.id === id);
   if (!building) return null;
   return {
     ...toSummary(building),
     engineerName: seedUsers.find((u) => u.id === building.engineerId)!.name,
-    gateway: db.gateways.find((g) => g.buildingId === id)!,
+    gateways: db.gateways.filter((g) => g.buildingId === id),
     sensors: db.sensors
       .filter((s) => s.buildingId === id)
       .map((s) => ({ ...s, condition: sensorCondition(s.id) })),
@@ -177,7 +194,7 @@ export function changeWarning(
     return null;
   }
 
-  const summary = toSummary(seedBuildings.find((b) => b.id === warning.buildingId)!);
+  const summary = toSummary(db.buildings.find((b) => b.id === warning.buildingId)!);
   return {
     warning: toWarningItem(warning),
     buildingUpdate: {
@@ -192,12 +209,14 @@ export function changeWarning(
 
 /** Последние `rows` показаний по всем доступным датчикам, новые сверху. */
 export function listReadingLog(user: User, rows: number): ReadingLogRow[] {
-  const sensors = db.sensors.filter((s) => canAccessBuilding(user, s.buildingId));
+  const sensors = db.sensors.filter(
+    (s) => db.readings[s.id] && canAccessBuilding(user, s.buildingId),
+  );
   const perSensor = Math.ceil(rows / Math.max(sensors.length, 1));
   const log: ReadingLogRow[] = [];
 
   for (const sensor of sensors) {
-    const buildingName = seedBuildings.find((b) => b.id === sensor.buildingId)!.name;
+    const buildingName = db.buildings.find((b) => b.id === sensor.buildingId)!.name;
     const model = db.models[sensor.id];
     for (const reading of db.readings[sensor.id].slice(-perSensor)) {
       const { predicted, lower, upper } = predictInterval(model, reading.temperature);
@@ -218,4 +237,55 @@ export function listReadingLog(user: User, rows: number): ReadingLogRow[] {
   return log
     .sort((a, b) => b.ts.localeCompare(a.ts) || a.serial.localeCompare(b.serial))
     .slice(0, rows);
+}
+
+/** Инженер регистрирует объект только на себя, администратор — на любого инженера. */
+export function listEngineers(user: User): EngineerOption[] {
+  return seedUsers
+    .filter((u) => u.role === "engineer" && (user.role === "admin" || u.id === user.id))
+    .map(({ id, name }) => ({ id, name }));
+}
+
+export function isIdentifierTaken(field: IdentifierField, value: string): boolean {
+  const used =
+    field === "serial" ? db.sensors.map((s) => s.serial) : db.gateways.map((g) => g.id);
+  return used.some((item) => normalizeIdentifier(item) === value);
+}
+
+export function findTakenIdentifier({ equipment }: RegistrationValues): string | undefined {
+  return (
+    equipment.gateways.find((g) => isIdentifierTaken("gatewayId", g.id))?.id ??
+    equipment.sensors.find((s) => isIdentifierTaken("serial", s.serial))?.serial
+  );
+}
+
+/** Показаний у новых датчиков ещё нет: они появятся, когда шлюз начнёт передавать данные. */
+export function registerBuilding(values: RegistrationValues): BuildingSummary {
+  const { isReconstructed, reconstructionYear, ...info } = values.building;
+  const { thresholds, engineerId, k } = values.rules;
+
+  const building: StoredBuilding = {
+    ...info,
+    id: `b${db.buildings.length + 1}`,
+    engineerId,
+    reconstructionYear: (isReconstructed && reconstructionYear) || undefined,
+    monitoring: { ...values.model, k },
+  };
+  db.buildings.push(building);
+
+  for (const gateway of values.equipment.gateways) {
+    db.gateways.push({ ...gateway, buildingId: building.id, status: "offline", lastSeen: null });
+  }
+  for (const sensor of values.equipment.sensors) {
+    const { fixedWarn, fixedCritical } = thresholds.find((t) => t.sensorType === sensor.type)!;
+    db.sensors.push({
+      ...sensor,
+      id: `s${db.sensors.length + 1}`,
+      buildingId: building.id,
+      unit: SENSOR_DEFAULTS[sensor.type].unit,
+      fixedWarn,
+      fixedCritical,
+    });
+  }
+  return toSummary(building);
 }
