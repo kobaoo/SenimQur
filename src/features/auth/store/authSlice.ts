@@ -1,5 +1,5 @@
-import { createSlice } from "@reduxjs/toolkit";
-import { toApiErrorInfo } from "@/core/api/client";
+import { createSlice, isRejectedWithValue } from "@reduxjs/toolkit";
+import { toApiErrorInfo, type ApiErrorInfo } from "@/core/api/client";
 import { createAppAsyncThunk } from "@/core/store/createAppAsyncThunk";
 import type { User } from "@/shared/types";
 import { authService } from "../services/authService";
@@ -78,6 +78,12 @@ const authSlice = createSlice({
         }
       })
       .addCase(logout.fulfilled, (state) => {
+        state.user = null;
+        state.status = "anonymous";
+      })
+      // Сессия истекла: 401 от любого запроса любой фичи возвращает пользователя на вход.
+      .addMatcher(isRejectedWithValue, (state, action) => {
+        if ((action.payload as ApiErrorInfo).status !== 401) return;
         state.user = null;
         state.status = "anonymous";
       });
