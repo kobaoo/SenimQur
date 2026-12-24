@@ -16,14 +16,20 @@ import {
   YAxis,
 } from "recharts";
 import { formatDateTime } from "@/shared/lib/format";
-import type { AnalyzedReading } from "@/shared/lib/readingsAnalysis";
+import type { SeriesPoint } from "@/shared/types";
 
 interface SensorChartProps {
   title: string;
-  points: AnalyzedReading[];
+  points: SeriesPoint[];
+  /** Уровень интервала предсказания, %. */
+  level?: number;
 }
 
-export const SensorChart = memo(function SensorChart({ title, points }: SensorChartProps) {
+export const SensorChart = memo(function SensorChart({
+  title,
+  points,
+  level = 95,
+}: SensorChartProps) {
   const { palette } = useTheme();
   return (
     <Paper variant="outlined" sx={{ p: 2 }}>
@@ -38,8 +44,8 @@ export const SensorChart = memo(function SensorChart({ title, points }: SensorCh
           <Tooltip labelFormatter={(ts) => formatDateTime(String(ts))} />
           <Legend />
           <Area
-            name="Интервал 95 %"
-            dataKey={(point: AnalyzedReading) => [point.lower, point.upper]}
+            name={`Интервал ${level} %`}
+            dataKey={(point: SeriesPoint) => [point.lower, point.upper]}
             fill={palette.primary.main}
             fillOpacity={0.15}
             stroke="none"

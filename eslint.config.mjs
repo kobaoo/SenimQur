@@ -3,7 +3,7 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
 // Список фич: при добавлении новой фичи её имя нужно дописать сюда.
-const FEATURES = ["auth", "buildings", "readings", "warnings"];
+const FEATURES = ["auth", "buildings", "readings", "sensors", "users", "warnings"];
 
 const noDeepFeatureImports = {
   group: ["@/features/*/*"],

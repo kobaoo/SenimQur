@@ -1,7 +1,7 @@
+import type { BuildingQuery } from "@/shared/lib/urlQuery";
 import type {
   BuildingDetails,
   BuildingSummary,
-  ConditionCategory,
   RequestStatus,
 } from "@/shared/types";
 
@@ -9,6 +9,14 @@ export interface BuildingsState {
   items: BuildingSummary[];
   status: RequestStatus;
   error: string | null;
+  /** Результат поиска хранится отдельно: сводке нужен полный список, а не отфильтрованный. */
+  search: {
+    items: BuildingSummary[];
+    query: BuildingQuery;
+    status: RequestStatus;
+    error: string | null;
+    requestId: string | null;
+  };
   details: {
     data: BuildingDetails | null;
     status: RequestStatus;
@@ -16,9 +24,4 @@ export interface BuildingsState {
     /** Последний запрос: ответы более старых запросов игнорируются. */
     requestId: string | null;
   };
-}
-
-export interface BuildingFilters {
-  query: string;
-  condition: ConditionCategory | "all";
 }

@@ -22,7 +22,7 @@ import { ReadingsSummaryBar } from "../presentational/ReadingsSummaryBar";
 import { ReadingsTable } from "../presentational/ReadingsTable";
 
 const SensorChart = lazy(() =>
-  import("../presentational/SensorChart").then((module) => ({ default: module.SensorChart })),
+  import("@/shared/ui/SensorChart").then((module) => ({ default: module.SensorChart })),
 );
 
 export function ReadingsLogContainer({ rows }: { rows: number }) {

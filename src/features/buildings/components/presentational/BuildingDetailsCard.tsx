@@ -1,11 +1,9 @@
 import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
-import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { STRUCTURE_LABELS } from "@/shared/config/labels";
 import { formatDateTime } from "@/shared/lib/format";
 import type { BuildingDetails } from "@/shared/types";
-import { ConditionBadge } from "@/shared/ui/ConditionBadge";
 
 export function BuildingDetailsCard({ building }: { building: BuildingDetails }) {
   const { gateway } = building;
@@ -25,12 +23,6 @@ export function BuildingDetailsCard({ building }: { building: BuildingDetails })
 
   return (
     <Paper sx={{ p: 3 }}>
-      <Stack direction="row" spacing={2} sx={{ alignItems: "center", flexWrap: "wrap", mb: 2 }}>
-        <Typography variant="h4" component="h1">
-          {building.name}
-        </Typography>
-        <ConditionBadge category={building.condition} />
-      </Stack>
       <Box
         component="dl"
         sx={{

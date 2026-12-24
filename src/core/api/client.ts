@@ -17,12 +17,13 @@ export class ApiError extends Error {
 interface RequestOptions {
   method?: "GET" | "POST" | "PATCH";
   body?: unknown;
+  signal?: AbortSignal;
 }
 
 /** Единственное место с fetch: формат запросов и ошибок меняется только здесь. */
 export async function apiRequest<T>(
   path: string,
-  { method = "GET", body }: RequestOptions = {},
+  { method = "GET", body, signal }: RequestOptions = {},
 ): Promise<T> {
   let response: Response;
   try {
@@ -30,6 +31,7 @@ export async function apiRequest<T>(
       method,
       headers: body ? { "Content-Type": "application/json" } : undefined,
       body: body ? JSON.stringify(body) : undefined,
+      signal,
     });
   } catch {
     throw new ApiError(0, "Нет связи с сервером. Проверьте подключение.");
