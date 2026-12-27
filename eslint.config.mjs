@@ -58,7 +58,7 @@ const eslintConfig = defineConfig([
       message: "shared — нижний слой и не зависит от остальных.",
     }),
   },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  globalIgnores([".next/**", "coverage/**", "playwright-report/**", "test-results/**", "out/**", "build/**", "next-env.d.ts"]),
 ]);
 
 export default eslintConfig;
