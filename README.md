@@ -28,8 +28,9 @@ npm run dev      # разработка, http://localhost:3000
 | `npm run analyze`  | карта чанков бандла на `http://localhost:4000` |
 | `npm run lint`     | ESLint и проверка границ фич   |
 | `npx tsc --noEmit` | проверка типов                 |
-
-Автоматические тесты (`npm test`) появятся в ассайнменте A5.
+| `npm test`         | unit- и интеграционные тесты   |
+| `npm run test:coverage` | то же с отчётом о покрытии |
+| `npm run test:e2e` | сценарии Playwright; перед первым запуском `npx playwright install chromium` |
 
 При публичном развёртывании задайте переменную `SESSION_SECRET`: ею подписывается cookie сессии.
 
@@ -45,7 +46,8 @@ npm run dev      # разработка, http://localhost:3000
 
 ## Стек
 
-Next.js 16 (App Router), React 19, TypeScript, Redux Toolkit, React Hook Form, Zod, MUI, Recharts, react-window. Мок-бэкенд — Route
+Next.js 16 (App Router), React 19, TypeScript, Redux Toolkit, React Hook Form, Zod, MUI, Recharts, react-window. Тесты: Jest,
+React Testing Library, MSW, Playwright. Мок-бэкенд — Route
 Handlers самого Next.js.
 
 ## Структура
@@ -59,6 +61,7 @@ src/
 ├─ shared/     типы, конфигурация, чистые функции, общие хуки и компоненты
 ├─ mocks/      генератор данных и in-memory хранилище
 └─ proxy.ts    проверка сессии и роли до отрисовки страницы
+tests/         unit, integration, e2e и сценарии MSW
 ```
 
 Каждая фича состоит из `components/containers`, `components/presentational`, `hooks`, `store`, `services` и
@@ -72,6 +75,7 @@ src/
 - [Форма подключения объекта (A4)](docs/architecture/form.md)
 - [Правила валидации (A4)](docs/validation-rules.md)
 - [Сценарии проверки формы (A4)](docs/form-test-scenarios.md)
+- [Тестирование и покрытие (A5)](docs/testing/README.md)
 - [Мок-API](docs/api.md)
 - [Принятые решения](docs/DECISIONS.md)
 - [Замеры производительности (A2)](docs/perf/README.md)
