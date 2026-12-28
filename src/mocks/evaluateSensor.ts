@@ -13,7 +13,7 @@ interface SensorEvaluation {
 
 // Сбои и восстановленные значения не участвуют в оценке: иначе дефект данных
 // выглядел бы как повреждение конструкции.
-function isReliable(reading: Reading): reading is Reading & { value: number } {
+export function isReliable(reading: Reading): reading is Reading & { value: number } {
   return reading.quality === "ok" && reading.value !== null;
 }
 

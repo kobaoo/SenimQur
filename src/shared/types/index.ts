@@ -123,6 +123,19 @@ export interface EngineerOption {
   name: string;
 }
 
+/** Публичная часть сведений об объекте: без датчиков, инженера и остатков. */
+export interface BuildingStatus {
+  id: string;
+  name: string;
+  address: string;
+  condition: ConditionCategory;
+  /** Время последнего показания; null — показаний ещё не было. */
+  assessedAt: string | null;
+  sensorCounts: Record<ConditionCategory, number>;
+  /** Доля измерений внутри интервала прогноза по дням, 0–1. */
+  week: { ts: string; insideShare: number }[];
+}
+
 export type WarningAction = "acknowledge" | "close";
 
 /** Как изменилось состояние объекта после действия с предупреждением. */

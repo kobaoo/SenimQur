@@ -18,7 +18,7 @@ export async function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
-// Закрыто всё, кроме входа, статики и API: у API своя проверка (withUser), она отвечает JSON.
+// Закрыто всё, кроме входа, публичного статуса, статики и API: у API своя проверка (withUser), она отвечает JSON.
 export const config = {
-  matcher: ["/((?!api/|_next/|login$|favicon.ico$).*)"],
+  matcher: ["/((?!api/|_next/|login$|status/|favicon.ico$).*)"],
 };

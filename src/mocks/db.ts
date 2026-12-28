@@ -11,6 +11,7 @@ import {
 import type {
   Building,
   BuildingDetails,
+  BuildingStatus,
   BuildingSummary,
   ConditionCategory,
   EdgeNode,
@@ -25,7 +26,7 @@ import type {
   WarningChangeResult,
   WarningListItem,
 } from "@/shared/types";
-import { evaluateSensor, fitSensorModel } from "./evaluateSensor";
+import { evaluateSensor, fitSensorModel, isReliable } from "./evaluateSensor";
 import { generateReadings, generateSensors, SERIES_END_MS } from "./generator";
 import { seedBuildings, seedUsers } from "./seed";
 
@@ -165,6 +166,40 @@ export function getBuildingDetails(id: string): BuildingDetails | null {
     sensors: db.sensors
       .filter((s) => s.buildingId === id)
       .map((s) => ({ ...s, condition: sensorCondition(s.id) })),
+  };
+}
+
+const STATUS_DAYS = 7;
+
+/** Сведения для публичной страницы. */
+export function getBuildingStatus(id: string): BuildingStatus | null {
+  const building = db.buildings.find((b) => b.id === id);
+  if (!building) return null;
+  const { name, address, condition } = toSummary(building);
+  const sensors = db.sensors.filter((s) => s.buildingId === id);
+
+  const sensorCounts = { normal: 0, serviceable: 0, limited: 0, emergency: 0 };
+  for (const sensor of sensors) sensorCounts[sensorCondition(sensor.id)]++;
+
+  const series = sensors.flatMap((s) => (db.readings[s.id] ? [db.readings[s.id]] : []));
+  const week = Array.from({ length: series.length > 0 ? STATUS_DAYS : 0 }, (_, day) => {
+    const start = series[0].length - (STATUS_DAYS - day) * 24;
+    const points = series.flatMap((s) => s.slice(start, start + 24)).filter(isReliable);
+    const inside = points.filter(({ sensorId, temperature, value }) => {
+      const { lower, upper } = predictInterval(db.models[sensorId], temperature);
+      return value >= lower && value <= upper;
+    });
+    return { ts: series[0][start].ts, insideShare: inside.length / points.length };
+  });
+
+  return {
+    id,
+    name,
+    address,
+    condition,
+    assessedAt: series[0]?.at(-1)?.ts ?? null,
+    sensorCounts,
+    week,
   };
 }
 
