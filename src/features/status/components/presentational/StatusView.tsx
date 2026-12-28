@@ -18,14 +18,14 @@ export function StatusView({ building }: { building: BuildingStatus }) {
         <Typography variant="h4" component="h1">
           {name}
         </Typography>
-        <Typography color="text.secondary">{address}</Typography>
+        <Typography color="textSecondary">{address}</Typography>
       </div>
 
       <Paper sx={{ p: 3 }}>
         <Typography variant="h6" component="h2" gutterBottom>
           Техническое состояние
         </Typography>
-        <ConditionBadge category={condition} />
+        <ConditionBadge category={condition} size="medium" />
         <Typography sx={{ mt: 2 }}>
           {assessedAt ? `Последние данные: ${formatDateTime(assessedAt)}` : "Показаний ещё не было"}
         </Typography>
@@ -62,9 +62,9 @@ export function StatusView({ building }: { building: BuildingStatus }) {
                 }}
               >
                 <span>{formatDay(ts)}</span>
-                <Box sx={{ height: 16, borderRadius: 1, bgcolor: "action.hover" }}>
+                <Box sx={{ height: 16, borderRadius: "var(--radius-sm)", bgcolor: "action.hover" }}>
                   <Box
-                    sx={{ height: "100%", borderRadius: 1, bgcolor: "primary.main" }}
+                    sx={{ height: "100%", borderRadius: "var(--radius-sm)", bgcolor: "primary.main" }}
                     style={{ width: percent(insideShare).replace(" ", "") }}
                   />
                 </Box>
@@ -75,7 +75,7 @@ export function StatusView({ building }: { building: BuildingStatus }) {
         </Paper>
       )}
 
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         Данные синтетические. Прогноз строит заглушка вместо нейросети, оценка не заменяет
         техническое обследование.
       </Typography>

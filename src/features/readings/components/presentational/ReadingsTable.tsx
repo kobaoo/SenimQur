@@ -100,7 +100,7 @@ export const ReadingsTable = memo(function ReadingsTable({
       </Box>
 
       {rows.length === 0 ? (
-        <Typography color="text.secondary" sx={{ p: 2 }}>
+        <Typography color="textSecondary" sx={{ p: 2 }}>
           Под фильтры не подходит ни одно показание
         </Typography>
       ) : (

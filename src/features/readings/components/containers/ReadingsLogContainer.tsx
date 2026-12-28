@@ -69,7 +69,7 @@ export function ReadingsLogContainer({ rows }: { rows: number }) {
             />
           </Suspense>
         ) : (
-          <Typography color="text.secondary">
+          <Typography color="textSecondary">
             Нажмите на строку, чтобы построить график датчика.
           </Typography>
         )}

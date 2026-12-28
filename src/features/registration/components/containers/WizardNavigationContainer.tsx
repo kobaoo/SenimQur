@@ -39,7 +39,7 @@ export function WizardNavigationContainer({
       <Button type="submit" variant="contained" disabled={reason !== "" || isSubmitting}>
         {!isReview ? "Далее" : isSubmitting ? "Отправляем…" : "Подключить объект"}
       </Button>
-      <Typography role="status" variant="body2" color="text.secondary">
+      <Typography role="status" variant="body2" color="textSecondary">
         {reason}
       </Typography>
     </Stack>

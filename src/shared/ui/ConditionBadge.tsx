@@ -13,18 +13,28 @@ const ICONS = {
   emergency: DangerousIcon,
 };
 
+interface ConditionBadgeProps {
+  category: ConditionCategory;
+  size?: "small" | "medium";
+}
+
 /** Категория состояния. Иконка и текст дублируют цвет для тех, кто его не различает. */
-export function ConditionBadge({ category }: { category: ConditionCategory }) {
+export function ConditionBadge({ category, size = "small" }: ConditionBadgeProps) {
   const { label, color } = CONDITION_CATEGORIES[category];
   const Icon = ICONS[category];
 
   return (
     <Chip
-      size="small"
+      size={size}
       variant="outlined"
       label={label}
       icon={<Icon />}
-      sx={{ borderColor: color, "& .MuiChip-icon": { color } }}
+      sx={{
+        borderColor: color,
+        borderRadius: "var(--radius-pill)",
+        bgcolor: `color-mix(in srgb, ${color} 10%, transparent)`,
+        "& .MuiChip-icon": { color },
+      }}
     />
   );
 }

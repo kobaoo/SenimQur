@@ -1,14 +1,71 @@
-/* Семантические цвета состояния. Полный набор токенов появится в A6. */
+/*
+ * Дизайн-токены: единственное место, где записаны значения.
+ * Тема MUI (theme.ts) ссылается на эти переменные. Описание: docs/design-system.md.
+ */
 :root {
+  color-scheme: light;
+
+  --color-primary: #1f5f8b;
+  --color-primary-strong: #164766;
+  --color-on-primary: #ffffff;
+  --color-error: #c62828;
+  --color-background: #f5f7f9;
+  --color-surface: #ffffff;
+  --color-text: #1b262e;
+  --color-text-muted: #55636d;
+  --color-border: #d8dfe4;
+
   --color-condition-normal: #2e7d32;
-  --color-condition-serviceable: #a67c00;
-  --color-condition-limited: #d84f00;
+  --color-condition-serviceable: #8a6700;
+  --color-condition-limited: #b84300;
   --color-condition-emergency: #c62828;
+
+  --color-chart-measured: #c62828;
+  --color-chart-forecast: #1f5f8b;
+  --color-interval-band: #1f5f8b;
+
+  --font-family: var(--font-main), system-ui, sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 2rem;
+  --font-size-2xl: 2.75rem;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 600;
+
+  --space-unit: 8px;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 1px 2px rgb(16 32 44 / 0.08), 0 2px 8px rgb(16 32 44 / 0.06);
+  --shadow-popup: 0 4px 12px rgb(16 32 44 / 0.12), 0 12px 32px rgb(16 32 44 / 0.12);
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-primary: #7fb8dc;
+  --color-primary-strong: #a5cfe9;
+  --color-on-primary: #0d1b25;
+  --color-error: #ef8a8a;
+  --color-background: #0f171d;
+  --color-surface: #18232b;
+  --color-text: #e8eef2;
+  --color-text-muted: #a3b1bb;
+  --color-border: #2e3d48;
+
   --color-condition-normal: #81c784;
   --color-condition-serviceable: #ffd54f;
   --color-condition-limited: #ffab66;
   --color-condition-emergency: #ef8a8a;
+
+  --color-chart-measured: #ef8a8a;
+  --color-chart-forecast: #7fb8dc;
+  --color-interval-band: #7fb8dc;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-popup: 0 8px 32px rgb(0 0 0 / 0.6);
 }

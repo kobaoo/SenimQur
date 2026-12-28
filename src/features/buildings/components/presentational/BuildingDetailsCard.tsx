@@ -43,7 +43,7 @@ export function BuildingDetailsCard({ building }: { building: BuildingDetails })
       >
         {facts.map(([label, value]) => (
           <div key={label}>
-            <Typography component="dt" variant="body2" color="text.secondary">
+            <Typography component="dt" variant="body2" color="textSecondary">
               {label}
             </Typography>
             <Typography component="dd" sx={{ m: 0 }}>

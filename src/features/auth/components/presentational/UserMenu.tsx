@@ -1,5 +1,5 @@
 import Button from "@mui/material/Button";
-import Typography from "@mui/material/Typography";
+import NextLink from "next/link";
 import { ROLE_LABELS } from "@/shared/config/roles";
 import type { User } from "@/shared/types";
 
@@ -11,9 +11,9 @@ interface UserMenuProps {
 export function UserMenu({ user, onLogout }: UserMenuProps) {
   return (
     <>
-      <Typography variant="body2">
+      <Button component={NextLink} href="/settings" color="inherit" title="Настройки">
         {user.name} · {ROLE_LABELS[user.role]}
-      </Typography>
+      </Button>
       <Button color="inherit" onClick={onLogout}>
         Выйти
       </Button>

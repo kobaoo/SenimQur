@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 export function WizardProgress({ labels, current }: { labels: string[]; current: number }) {
   return (
     <div>
-      <Typography color="text.secondary" gutterBottom>
+      <Typography color="textSecondary" gutterBottom>
         Шаг {current + 1} из {labels.length}
       </Typography>
       {/* На телефоне пять подписей не помещаются, там достаточно текста выше. */}

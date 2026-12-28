@@ -1,8 +1,8 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { http } from "msw";
 import { AppShell } from "@/core/layout/AppShell";
 import { ThemeModeProvider } from "@/core/theme/ThemeModeProvider";
-import { AuthGate, LoginContainer, RequireRole } from "@/features/auth";
+import { AuthGate, LoginContainer, ProfileContainer, RequireRole } from "@/features/auth";
 import type { Role } from "@/shared/types";
 import { currentUrl } from "../helpers/navigation";
 import { renderWithStore } from "../helpers/render";
@@ -79,6 +79,13 @@ describe("RequireRole", () => {
   });
 });
 
+test("профиль показывает имя, email и роль", () => {
+  renderWithStore(<ProfileContainer />, { user: viewer });
+  expect(screen.getByRole("heading", { name: viewer.name })).toBeInTheDocument();
+  expect(screen.getByText(viewer.email)).toBeInTheDocument();
+  expect(screen.getByText("Наблюдатель", { selector: "p" })).toBeInTheDocument();
+});
+
 describe("Меню", () => {
   const shell = (
     <ThemeModeProvider>
@@ -92,7 +99,8 @@ describe("Меню", () => {
     ["viewer", ["Сводка", "Объекты"]],
   ])("%s", (role, items) => {
     renderWithStore(shell, { user: USERS[role] });
-    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(items);
+    const menu = screen.getByRole("navigation", { name: "Основная навигация" });
+    expect(within(menu).getAllByRole("link").map((link) => link.textContent)).toEqual(items);
   });
 
   test("выход очищает пользователя", async () => {

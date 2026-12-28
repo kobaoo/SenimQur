@@ -18,7 +18,7 @@ export default async function ReadingsPage({ searchParams }: PageProps<"/reading
       <Typography variant="h4" component="h1">
         Журнал показаний
       </Typography>
-      <Typography color="text.secondary">
+      <Typography color="textSecondary">
         Последние {rowCount.toLocaleString("ru-RU")} показаний. Прогноз и интервал строит заглушка
         вместо нейросети.
       </Typography>

@@ -3,15 +3,22 @@
 import DarkModeIcon from "@mui/icons-material/DarkMode";
 import LightModeIcon from "@mui/icons-material/LightMode";
 import IconButton from "@mui/material/IconButton";
-import { useThemeMode } from "./ThemeModeProvider";
+import { useColorScheme } from "@mui/material/styles";
 
 export function ThemeToggle() {
-  const { mode, toggleMode } = useThemeMode();
-  const label = mode === "light" ? "Включить тёмную тему" : "Включить светлую тему";
+  // На сервере и при гидратации тема ещё неизвестна (undefined), тогда показываем вид для светлой.
+  const { mode, systemMode, setMode } = useColorScheme();
+  const isDark = (mode === "system" ? systemMode : mode) === "dark";
+  const label = isDark ? "Включить светлую тему" : "Включить тёмную тему";
 
   return (
-    <IconButton color="inherit" onClick={toggleMode} aria-label={label} title={label}>
-      {mode === "light" ? <DarkModeIcon /> : <LightModeIcon />}
+    <IconButton
+      color="inherit"
+      onClick={() => setMode(isDark ? "light" : "dark")}
+      aria-label={label}
+      title={label}
+    >
+      {isDark ? <LightModeIcon /> : <DarkModeIcon />}
     </IconButton>
   );
 }

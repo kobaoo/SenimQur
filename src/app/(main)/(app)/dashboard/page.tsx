@@ -19,7 +19,7 @@ export default function DashboardPage() {
       <RequireRole roles={WARNING_ROLES}>
         <NewWarningsContainer />
       </RequireRole>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         Данные синтетические. Прогноз строит заглушка вместо нейросети, правило перехода к
         категориям — иллюстративное.
       </Typography>

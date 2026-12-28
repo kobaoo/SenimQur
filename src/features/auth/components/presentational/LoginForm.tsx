@@ -26,7 +26,7 @@ export function LoginForm({ isSubmitting, error, onSubmit }: LoginFormProps) {
         <Typography variant="h5" component="h1">
           Вход в SenimQur
         </Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography variant="body2" color="textSecondary">
           Мониторинг технического состояния зданий
         </Typography>
         {error && <Alert severity="error">{error}</Alert>}

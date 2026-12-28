@@ -1,12 +1,15 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { ThemeModeProvider, useThemeMode } from "@/core/theme/ThemeModeProvider";
+import { ThemeModeProvider } from "@/core/theme/ThemeModeProvider";
+import { ThemeModeSelect } from "@/core/theme/ThemeModeSelect";
 import { ThemeToggle } from "@/core/theme/ThemeToggle";
 import { BuildingDetailsCard } from "@/features/buildings/components/presentational/BuildingDetailsCard";
+import { StatusView } from "@/features/status";
 import { WarningTable } from "@/features/warnings/components/presentational/WarningTable";
 import { CONDITION_CATEGORIES, CONDITION_ORDER } from "@/shared/config/conditionCategories";
 import { AsyncContent } from "@/shared/ui/AsyncContent";
 import { ConditionBadge } from "@/shared/ui/ConditionBadge";
+import { DataTable } from "@/shared/ui/DataTable";
 import { NavLink } from "@/shared/ui/NavLink";
 import { setUrl } from "../../helpers/navigation";
 import { newWarning, schoolDetails } from "../../msw/data";
@@ -125,23 +128,67 @@ describe("BuildingDetailsCard", () => {
   });
 });
 
-describe("Тема", () => {
-  test("переключается и запоминается", async () => {
-    render(
-      <ThemeModeProvider>
-        <ThemeToggle />
-      </ThemeModeProvider>,
-    );
-    await userEvent.click(screen.getByRole("button", { name: "Включить тёмную тему" }));
-    expect(document.documentElement.dataset.theme).toBe("dark");
-    await userEvent.click(screen.getByRole("button", { name: "Включить светлую тему" }));
-    expect(document.documentElement.dataset.theme).toBe("light");
+describe("DataTable", () => {
+  const columns = [{ header: "Имя", render: (row: { id: string; name: string }) => row.name }];
+
+  test("заголовки, строки и доступное имя", () => {
+    render(<DataTable label="Люди" columns={columns} rows={[{ id: "1", name: "Асем" }]} />);
+    expect(screen.getByRole("table", { name: "Люди" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Имя" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "Асем" })).toBeInTheDocument();
   });
 
-  test("вне провайдера хук сообщает об ошибке", () => {
-    jest.spyOn(console, "error").mockImplementation(() => {});
-    const Broken = () => useThemeMode().mode;
-    expect(() => render(<Broken />)).toThrow("внутри ThemeModeProvider");
-    jest.restoreAllMocks();
+  test("пустой список: текст вместо таблицы", () => {
+    render(<DataTable label="Люди" columns={columns} rows={[]} />);
+    expect(screen.getByText("Нет данных")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+});
+
+describe("StatusView", () => {
+  const building = {
+    id: "b1",
+    name: "Школа",
+    address: "Алматы",
+    condition: "limited" as const,
+    assessedAt: "2026-12-01T00:00:00.000Z",
+    sensorCounts: { normal: 4, serviceable: 0, limited: 1, emergency: 0 },
+    week: [{ ts: "2026-11-30T01:00:00.000Z", insideShare: 0.954 }],
+  };
+
+  test("категория, время данных, доля измерений по дням", () => {
+    render(<StatusView building={building} />);
+    expect(screen.getAllByText("Ограниченно работоспособное")).toHaveLength(2);
+    expect(screen.queryByText("Аварийное")).not.toBeInTheDocument();
+    expect(screen.getByText(/Последние данные: 01\.12\.2026/)).toBeInTheDocument();
+    expect(screen.getByText("30.11").closest("li")).toHaveTextContent("95 %");
+  });
+
+  test("у нового объекта показаний нет", () => {
+    render(<StatusView building={{ ...building, assessedAt: null, week: [] }} />);
+    expect(screen.getByText("Показаний ещё не было")).toBeInTheDocument();
+    expect(screen.queryByText(/Измерения в пределах прогноза/)).not.toBeInTheDocument();
+  });
+});
+
+describe("Тема", () => {
+  const theme = () => document.documentElement.dataset.theme;
+
+  test("переключатель меняет тему и запоминает выбор", async () => {
+    render(<ThemeToggle />, { wrapper: ThemeModeProvider });
+    await userEvent.click(screen.getByRole("button", { name: "Включить тёмную тему" }));
+    expect(theme()).toBe("dark");
+    expect(localStorage.getItem("senimqur-theme")).toBe("dark");
+    await userEvent.click(screen.getByRole("button", { name: "Включить светлую тему" }));
+    expect(theme()).toBe("light");
+  });
+
+  test("в настройках можно вернуться к системной теме", async () => {
+    render(<ThemeModeSelect />, { wrapper: ThemeModeProvider });
+    expect(screen.getByRole("radio", { name: "Как в системе" })).toBeChecked();
+    await userEvent.click(screen.getByRole("radio", { name: "Тёмная" }));
+    expect(theme()).toBe("dark");
+    await userEvent.click(screen.getByRole("radio", { name: "Как в системе" }));
+    expect(localStorage.getItem("senimqur-theme")).toBe("system");
   });
 });

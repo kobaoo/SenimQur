@@ -1,9 +1,8 @@
 import Box from "@mui/material/Box";
-import Paper from "@mui/material/Paper";
-import Typography from "@mui/material/Typography";
-import { CONDITION_ORDER } from "@/shared/config/conditionCategories";
+import { CONDITION_CATEGORIES, CONDITION_ORDER } from "@/shared/config/conditionCategories";
 import type { ConditionCategory } from "@/shared/types";
 import { ConditionBadge } from "@/shared/ui/ConditionBadge";
+import { StatCard } from "@/shared/ui/StatCard";
 
 export function ConditionSummary({ counts }: { counts: Record<ConditionCategory, number> }) {
   return (
@@ -15,12 +14,13 @@ export function ConditionSummary({ counts }: { counts: Record<ConditionCategory,
       }}
     >
       {CONDITION_ORDER.map((category) => (
-        <Paper key={category} sx={{ p: 2 }}>
-          <Typography variant="h3" component="p">
-            {counts[category]}
-          </Typography>
+        <StatCard
+          key={category}
+          value={counts[category]}
+          accent={CONDITION_CATEGORIES[category].color}
+        >
           <ConditionBadge category={category} />
-        </Paper>
+        </StatCard>
       ))}
     </Box>
   );

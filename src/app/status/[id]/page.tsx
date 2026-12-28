@@ -1,4 +1,3 @@
-import Container from "@mui/material/Container";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { StatusView } from "@/features/status";
@@ -27,9 +26,5 @@ export default async function StatusPage({ params }: PageProps<"/status/[id]">) 
   const building = getBuildingStatus((await params).id);
   if (!building) notFound();
 
-  return (
-    <Container component="main" maxWidth="md" sx={{ py: 4 }}>
-      <StatusView building={building} />
-    </Container>
-  );
+  return <StatusView building={building} />;
 }

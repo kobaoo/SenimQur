@@ -12,7 +12,7 @@ export default async function SensorPage({
   return (
     <>
       <SensorSeriesContainer buildingId={id} sensorId={sensorId} />
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         Данные синтетические. Прогноз и интервал строит заглушка вместо нейросети.
       </Typography>
     </>

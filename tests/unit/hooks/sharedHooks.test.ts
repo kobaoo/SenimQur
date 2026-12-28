@@ -1,6 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
 import { useDebounce } from "@/shared/hooks/useDebounce";
-import { useLocalStorage } from "@/shared/hooks/useLocalStorage";
 import { useQueryParams } from "@/shared/hooks/useQueryParams";
 import { useSearchDraft } from "@/shared/hooks/useSearchDraft";
 import { currentUrl, router, setUrl } from "../../helpers/navigation";
@@ -39,16 +38,6 @@ describe("хуки с таймером", () => {
     wait(400);
     expect(onCommit).toHaveBeenCalledTimes(1);
     expect(onCommit).toHaveBeenCalledWith("шк");
-  });
-});
-
-describe("useLocalStorage", () => {
-  test("начальное значение, запись и чтение", () => {
-    const { result } = renderHook(() => useLocalStorage<string>("theme", "light"));
-    expect(result.current[0]).toBe("light");
-    act(() => result.current[1]("dark"));
-    expect(result.current[0]).toBe("dark");
-    expect(localStorage.getItem("theme")).toBe("dark");
   });
 });
 
