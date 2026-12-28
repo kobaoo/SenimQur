@@ -1,5 +1,7 @@
 # SenimQur
 
+[![CI](https://github.com/kobaoo/SenimQur/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kobaoo/SenimQur/actions/workflows/ci.yml)
+
 Веб-платформа предиктивного мониторинга технического состояния зданий по данным IoT-датчиков.
 Название: _сенім_ (доверие) + _құрылыс_ (строительство).
 
@@ -57,7 +59,7 @@ src/
 ├─ app/        маршруты: тонкие страницы и мок-API (app/api)
 ├─ core/       store, API-клиент, тема, каркас страниц, серверная сессия
 ├─ features/   независимые фичи: auth, buildings, sensors, warnings, readings, users,
-│              registration
+│              registration, status
 ├─ shared/     типы, конфигурация, чистые функции, общие хуки и компоненты
 ├─ mocks/      генератор данных и in-memory хранилище
 └─ proxy.ts    проверка сессии и роли до отрисовки страницы
@@ -76,6 +78,9 @@ tests/         unit, integration, e2e и сценарии MSW
 - [Правила валидации (A4)](docs/validation-rules.md)
 - [Сценарии проверки формы (A4)](docs/form-test-scenarios.md)
 - [Тестирование и покрытие (A5)](docs/testing/README.md)
+- [Дизайн-система (A6)](docs/design-system.md)
+- [CI/CD (A6)](docs/ci-cd.md)
+- [Публичная страница: SSG и Lighthouse (A6)](docs/perf/status-page.md)
 - [Мок-API](docs/api.md)
 - [Принятые решения](docs/DECISIONS.md)
 - [Замеры производительности (A2)](docs/perf/README.md)
@@ -91,6 +96,11 @@ tests/         unit, integration, e2e и сценарии MSW
 `/buildings/new` — мастер из четырёх шагов и экрана проверки: объект, шлюзы и датчики, модель прогноза, правила
 предупреждений. Доступен администратору и инженеру. Для проверки: `SQ-0001` — занятый номер, `SQ-1503` — сбой
 сервиса проверки, `SQ-9001` — свободный.
+
+## Публичная страница статуса (A6)
+
+`/status/b1` … `/status/b8` открываются без входа. Страницы создаются при сборке и обновляются раз в минуту или сразу
+после действия с предупреждением. Клиентская версия для сравнения — тег `status-csr`.
 
 ## Ограничения
 

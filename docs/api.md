@@ -27,7 +27,7 @@
 Тело `POST /api/buildings` описано схемой `src/shared/schemas/registration.ts`,
 [правила отдельно](validation-rules.md).
 
-Тело PATCH: `{ "action": "acknowledge" }` или `{ "action": "close" }`.
+Тело PATCH: `{ "action": "acknowledge" }` или `{ "action": "close" }`. После действия обновляется и публичная страница объекта.
 
 `/api/readings?rows=10000` — журнал показаний по всем доступным датчикам, новые сверху. `rows` от 100 до 20 000,
 по умолчанию 10 000. В каждой строке есть прогноз заглушки и границы интервала 95 %.

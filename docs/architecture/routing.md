@@ -7,6 +7,7 @@ flowchart TD
   proxy{{"proxy.ts: сессия и роль"}}
   proxy -->|"нет сессии"| login["/login?next=…"]
   proxy -->|"роль не подходит, 403"| forbidden["/forbidden"]
+  public["/status/[id] — публичная, SSG"]
   proxy -->|"доступ есть"| app["(app)/layout: шапка и навигация"]
 
   app --> dashboard["/dashboard"]
@@ -15,6 +16,7 @@ flowchart TD
   app --> card["buildings/[id]/layout: шапка объекта и вкладки"]
   app --> warnings["/warnings — admin, engineer"]
   app --> readings["/readings?rows= — admin, engineer"]
+  app --> settings["/settings"]
   app --> admin["admin/layout — admin"]
 
   card --> overview["/buildings/[id]"]
@@ -24,7 +26,7 @@ flowchart TD
   admin --> users["/admin/users"]
 ```
 
-`/login` и API не проходят через `proxy.ts`. У API своя проверка `withUser`, она отвечает JSON, а не редиректом.
+`/login`, `/status` и API не проходят через `proxy.ts`. У API своя проверка `withUser`, она отвечает JSON, а не редиректом.
 
 ## Параметры адреса
 
