@@ -1,5 +1,6 @@
 // Lighthouse N раз подряд, печатает медиану. Нужен запущенный `npm run build && npm start`.
-// Запуск: node scripts/lighthouse-median.mjs <url> <email> <пароль> <метка> [прогонов=5] [mobile|desktop]
+// Запуск: node scripts/lighthouse-median.mjs <url> <email> <пароль> <метка> [прогонов=5] [mobile|desktop] [simulate|devtools]
+// simulate — Lighthouse рассчитывает медленную сеть и процессор, devtools — замедляет их по-настоящему.
 // Для публичной страницы вместо email и пароля укажите «-».
 // Отчёт медианного прогона сохраняется в docs/perf/lighthouse/<метка>.html и .json.
 import { execFileSync } from "node:child_process";
@@ -7,9 +8,10 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const [pageUrl, email, password, label, runsArg = "5", device = "mobile"] = process.argv.slice(2);
+const [pageUrl, email, password, label, runsArg = "5", device = "mobile", throttling = "simulate"] =
+  process.argv.slice(2);
 if (!pageUrl || !email || !password || !label) {
-  console.error("Использование: node scripts/lighthouse-median.mjs <url> <email> <пароль> <метка> [прогонов] [mobile|desktop]");
+  console.error("Использование: node scripts/lighthouse-median.mjs <url> <email> <пароль> <метка> [прогонов] [mobile|desktop] [simulate|devtools]");
   process.exit(1);
 }
 
@@ -61,6 +63,7 @@ for (let i = 1; i <= Number(runsArg); i++) {
         "--quiet",
         "--only-categories=performance,accessibility,best-practices,seo",
         ...(device === "desktop" ? ["--preset=desktop"] : []),
+      `--throttling-method=${throttling}`,
         "--output=json",
         "--output=html",
         `--output-path=${base}`,
