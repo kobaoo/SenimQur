@@ -1,7 +1,6 @@
 import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import { StoreProvider } from "@/core/store/StoreProvider";
 import { ThemeModeProvider } from "@/core/theme/ThemeModeProvider";
 import "@/core/theme/tokens.css";
 
@@ -18,9 +17,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         {/* Собирает стили MUI на сервере, чтобы страница не мигала без оформления. */}
         <AppRouterCacheProvider>
-          <StoreProvider>
-            <ThemeModeProvider>{children}</ThemeModeProvider>
-          </StoreProvider>
+          <ThemeModeProvider>{children}</ThemeModeProvider>
         </AppRouterCacheProvider>
       </body>
     </html>
