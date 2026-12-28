@@ -56,3 +56,9 @@ test("ISR: после закрытия предупреждений готова
   await expect(page.getByText("Нормативное").first()).toBeVisible();
   await expect(page.getByText("Ограниченно работоспособное")).toHaveCount(0);
 });
+
+test("robots.txt открыт без входа и разрешает только публичные страницы", async ({ request }) => {
+  const body = await (await request.get("/robots.txt")).text();
+  expect(body).toContain("Allow: /status/");
+  expect(body).toContain("Disallow: /");
+});
